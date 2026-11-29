@@ -156,6 +156,7 @@ pathpilot/
 ├── PROJECT_CONTEXT.md                # Architectural rules, design system & honesty contract
 ├── PROGRESS.md                       # Feature checklist and current verification status
 ├── README.md                         # This documentation
+├── LICENSE                           # MIT License
 ├── docs/
 │   ├── ai.md                         # AI design, guardrails & fallback specification
 │   ├── api.md                        # REST endpoint contracts
@@ -591,4 +592,4 @@ A production deployment configuration is pre-built for **Vercel** (Frontend) + *
 
 ## 29. License
 
-No `LICENSE` file is currently included in this repository. All source code rights remain reserved by the repository owner until an explicit open-source license (such as MIT) is added.
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
