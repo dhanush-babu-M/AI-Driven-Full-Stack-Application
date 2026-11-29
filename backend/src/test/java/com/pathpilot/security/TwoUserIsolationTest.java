@@ -212,6 +212,11 @@ class TwoUserIsolationTest {
             Long uid = inv.getArgument(1);
             return codings.stream().filter(c -> id.equals(c.getId()) && uid.equals(c.getUserId()) && c.getDeletedAtUtc() == null).findFirst();
         });
+        when(codingActivityRepository.findByIdAndUserId(anyLong(), anyLong())).thenAnswer(inv -> {
+            Long id = inv.getArgument(0);
+            Long uid = inv.getArgument(1);
+            return codings.stream().filter(c -> id.equals(c.getId()) && uid.equals(c.getUserId())).findFirst();
+        });
         when(codingActivityRepository.findAllByUserIdAndDeletedAtUtcIsNullAndActivityDateBetweenOrderByActivityDateDescIdDesc(anyLong(), any(), any()))
                 .thenReturn(List.of());
         when(codingActivityRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByActivityDateDescIdDesc(anyLong())).thenReturn(List.of());

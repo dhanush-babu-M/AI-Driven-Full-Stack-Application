@@ -70,7 +70,7 @@ class GoalServiceTest {
 
         when(goalRepository.findAllByUserIdAndPeriodTypeAndStartDateAndDeletedAtUtcIsNullOrderByIdAsc(1L, "WEEK", weekStart))
                 .thenReturn(List.of(goal));
-        when(taskRepository.findAllByUserIdAndGoalIdAndDeletedAtUtcIsNull(1L, 10L)).thenReturn(List.of());
+        when(taskRepository.findAllByUserIdAndGoalIdInAndDeletedAtUtcIsNull(1L, List.of(10L))).thenReturn(List.of());
         when(codingActivityRepository.findAllByUserIdAndActivityDateBetweenOrderByActivityDateDesc(1L, weekStart, weekStart.plusDays(6)))
                 .thenReturn(List.of(a1, a2));
 

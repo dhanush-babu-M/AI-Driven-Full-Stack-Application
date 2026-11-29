@@ -173,6 +173,13 @@ class ProjectIntegrationTest {
                             .filter(m -> m.getUserId().equals(uid) && m.getProjectId().equals(pid) && m.getDeletedAtUtc() == null)
                             .toList();
                 });
+        when(projectMilestoneRepository.findAllByUserIdAndDeletedAtUtcIsNull(anyLong()))
+                .thenAnswer(inv -> {
+                    Long uid = inv.getArgument(0);
+                    return milestones.values().stream()
+                            .filter(m -> m.getUserId().equals(uid) && m.getDeletedAtUtc() == null)
+                            .toList();
+                });
         when(projectMilestoneRepository.findByIdAndUserIdAndProjectIdAndDeletedAtUtcIsNull(anyLong(), anyLong(), anyLong()))
                 .thenAnswer(inv -> {
                     Long id = inv.getArgument(0);
