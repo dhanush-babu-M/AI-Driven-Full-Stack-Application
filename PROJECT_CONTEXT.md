@@ -34,32 +34,33 @@
 *(Do not add technologies without asking the user first.)*
 
 ### Frontend
-- React + Vite
-- React Router
-- Tailwind CSS
-- Recharts
-- `date-fns` (small date library)
+- React `18.3.1` + Vite `7.3.8`
+- React Router `7.1.1`
+- Tailwind CSS `3.4.17`
+- Recharts `2.15.0`
+- `date-fns` `4.1.0`
 
 ### Backend
-- Java 17 or newer supported by the chosen Spring Boot release *(check `start.spring.io` for the current stable release before initializing)*
+- Java `17`+ (`Spring Boot 4.2.0`)
 - Maven
-- Spring Web
+- Spring Web (`webmvc`)
 - Spring Security
 - Spring Data JPA
 - Bean Validation
 - Spring Scheduling
-- Springdoc OpenAPI (Swagger UI)
-- Flyway migrations
+- Springdoc OpenAPI (`3.2.1`, local profile only)
+- Flyway migrations (`V1`–`V12`)
 
 ### Database
-- MySQL
+- MySQL `8.0`
 
 ### AI
-- One LLM API called **ONLY** from the Java backend.
+- One LLM API called **ONLY** from the Java backend (Google Gemini REST client with deterministic rule-based fallbacks).
 
 ### Testing & Developer Tools
-- Tests: JUnit 5, Mockito
-- Tools: Git, Postman
+- Backend Tests: JUnit 5, Mockito, Spring Security Test, JaCoCo
+- Frontend Tests: Vitest, React Testing Library
+- Tools & Containers: Git, Postman, Docker / Docker Compose, GitHub Actions CI
 
 ---
 
@@ -182,9 +183,13 @@ Additional rules:
 pathpilot/
 ├── PROJECT_CONTEXT.md      # This project brief and contract
 ├── PROGRESS.md             # Checklist of phases and features ([ ] / [x] with dates)
-├── README.md               # Setup and overview
-├── docs/                   # Wireframe notes, ERD, API list
-├── backend/                # Spring Boot (Java, Maven)
+├── README.md               # Beginner-friendly setup and architecture overview
+├── .env.example            # Backend environment variable template
+├── .github/workflows/ci.yml# Automated backend + frontend verification CI
+├── docker-compose.yml      # Local MySQL 8 + backend containers
+├── render.yaml             # Render Docker deployment blueprint
+├── docs/                   # ERD, API docs, AI guardrails, interview guide
+├── backend/                # Spring Boot (Java 17, Maven, Dockerfile)
 │   └── src/main/java/com/pathpilot/
 │       ├── config/
 │       ├── security/
@@ -194,18 +199,22 @@ pathpilot/
 │       ├── coding/
 │       ├── project/
 │       ├── job/
+│       ├── progress/
 │       ├── ai/
 │       ├── report/
 │       ├── github/
 │       └── common/
-└── frontend/               # React + Vite + Tailwind CSS
+└── frontend/               # React 18 + Vite + Tailwind CSS (+ Dockerfile, vercel.json)
     └── src/
         ├── theme/
         ├── components/
+        ├── config/
+        ├── context/
         ├── layouts/
         ├── pages/
         ├── api/
         ├── hooks/
+        ├── test/
         └── utils/
 ```
 
@@ -213,25 +222,28 @@ pathpilot/
 
 ## 11. Database Schema (Tables & Time Rules)
 
-### Tables
+### Tables (`21` Flyway-managed tables across `V1`–`V12`)
 1. `users`
 2. `user_profiles`
 3. `tasks`
 4. `goals`
-5. `daily_logs`
-6. `learning_records`
-7. `coding_activities`
-8. `github_events`
-9. `projects`
-10. `project_milestones`
-11. `project_worklogs`
-12. `job_applications`
-13. `job_status_history`
-14. `connected_accounts`
-15. `monthly_reports`
-16. `ai_proposals`
-17. `notification_preferences`
-18. `record_history`
+5. `weekly_reviews`
+6. `daily_logs`
+7. `learning_records`
+8. `coding_activities`
+9. `github_events`
+10. `projects`
+11. `project_milestones`
+12. `project_worklogs`
+13. `project_media`
+14. `job_applications`
+15. `job_status_history`
+16. `job_followups`
+17. `connected_accounts`
+18. `monthly_reports`
+19. `ai_proposals`
+20. `notification_preferences`
+21. `record_history`
 
 ### Database Rules
 - Every table **except `users`** has a `user_id` foreign key.

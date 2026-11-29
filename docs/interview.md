@@ -6,7 +6,7 @@ Reference guide grounded directly in the PathPilot codebase (`backend/` and `fro
 
 ## 1. One-Minute Pitch
 
-> "I built **PathPilot**, a full-stack career-execution tracker for students and developers using Java 17, Spring Boot 4.2, MySQL 8 with Flyway, and React 19 with Tailwind CSS. Most people track daily study tasks, LeetCode practice, GitHub activity, portfolio projects, and job applications in five disconnected apps, so they don't know whether their effort is actually paying off. PathPilot puts all five workflows in one authenticated workspace with verified server-side progress math, immutable monthly report snapshots, and an AI assistant guarded by an explicit human approval queue and deterministic rule-based fallbacks. On the engineering side, I focused heavily on tenant isolation (`HttpOnly` JWT + user-scoped queries), AES-GCM encryption for stored GitHub tokens, rate limiting, and clean deployment with Docker and Spring profiles."
+> "I built **PathPilot**, a full-stack career-execution tracker for students and developers using Java 17, Spring Boot 4.2, MySQL 8 with Flyway, and React 18 with Tailwind CSS. Most people track daily study tasks, LeetCode practice, GitHub activity, portfolio projects, and job applications in five disconnected apps, so they don't know whether their effort is actually paying off. PathPilot puts all five workflows in one authenticated workspace with verified server-side progress math, immutable monthly report snapshots, and an AI assistant guarded by an explicit human approval queue and deterministic rule-based fallbacks. On the engineering side, I focused heavily on tenant isolation (`HttpOnly` JWT + user-scoped queries), AES-GCM encryption for stored GitHub tokens, rate limiting, and clean deployment with Docker and Spring profiles."
 
 ---
 
@@ -37,7 +37,7 @@ Preparing for software engineering roles fails in two places: **visibility** (sp
 
 ## 5. Database Design & Evolution
 
-- **12 versioned Flyway migrations** (`backend/src/main/resources/db/migration/V1__init.sql` to `V12__performance_indexes.sql`) covering **20 tables** documented in [`docs/erd.md`](erd.md).
+- **12 versioned Flyway migrations** (`backend/src/main/resources/db/migration/V1__init.sql` to `V12__performance_indexes.sql`) covering **21 tables** documented in [`docs/erd.md`](erd.md).
 - **Strict multi-tenant ownership**: Every user-owned table stores `user_id BIGINT NOT NULL` with a foreign key to `users(id)` and composite indexes keyed by `user_id` + filter columns (e.g., `idx_tasks_user_deleted_date`, `idx_coding_user_deleted_date` added in `V12__performance_indexes.sql`).
 - **Soft deletes & auditability**: Core tables use `deleted_at_utc` for recoverable/consistent filtering, `record_history` tracks edits to daily learning logs, and `job_status_history` tracks stage changes across the hiring funnel.
 - **No Hibernate N+1 surprises**: `spring.jpa.open-in-view: false` is enforced in `application.yml`, keeping query boundaries inside `@Transactional` service methods.
