@@ -190,8 +190,8 @@ npm run build
 ```
 
 Verified locally:
-- Backend: **96 tests passing (0 failures, 0 errors, 0 skipped)** across **31 test suites** with JaCoCo (including [`SearchServiceTest`](backend/src/test/java/com/pathpilot/common/SearchServiceTest.java), [`DemoReadOnlyFilterTest`](backend/src/test/java/com/pathpilot/security/DemoReadOnlyFilterTest.java), [`DemoDashboardIntegrationTest`](backend/src/test/java/com/pathpilot/progress/DemoDashboardIntegrationTest.java), and [`TwoUserIsolationTest`](backend/src/test/java/com/pathpilot/security/TwoUserIsolationTest.java)).
-- Frontend: **6 Vitest / React Testing Library tests across 4 suites passing**, clean Vite production build, and Lighthouse `100` Accessibility score on `/login`.
+- Backend: **98 tests passing (0 failures, 0 errors, 0 skipped)** across **32 test suites** with JaCoCo (`79.1%` line coverage across `257` classes, including [`RateLimitFilterTest`](backend/src/test/java/com/pathpilot/security/RateLimitFilterTest.java), [`SearchServiceTest`](backend/src/test/java/com/pathpilot/common/SearchServiceTest.java), [`DemoReadOnlyFilterTest`](backend/src/test/java/com/pathpilot/security/DemoReadOnlyFilterTest.java), [`DemoDashboardIntegrationTest`](backend/src/test/java/com/pathpilot/progress/DemoDashboardIntegrationTest.java), and [`TwoUserIsolationTest`](backend/src/test/java/com/pathpilot/security/TwoUserIsolationTest.java)) plus clean executable JAR build (`mvn package`).
+- Frontend: **6 Vitest / React Testing Library tests across 4 suites passing**, clean Vite production build (`817` modules + SPA rewrites `vercel.json` & `_redirects`), and Lighthouse `100` Accessibility score on `/login`.
 
 ---
 

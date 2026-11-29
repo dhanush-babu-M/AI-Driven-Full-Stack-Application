@@ -1,7 +1,6 @@
 package com.pathpilot.user.dto;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
@@ -72,8 +71,7 @@ public final class ProfileDtos {
 
             List<@Size(max = 100, message = "Each target role must be 100 characters or fewer.") String> targetRoles,
 
-            @Valid
-            List<SkillDto> skills,
+            List<@Valid SkillDto> skills,
 
             @Size(max = 500, message = "GitHub username or URL must be 500 characters or fewer.")
             String githubInput,

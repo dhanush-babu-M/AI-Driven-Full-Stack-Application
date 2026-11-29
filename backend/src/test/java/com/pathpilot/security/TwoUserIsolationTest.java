@@ -219,14 +219,22 @@ class TwoUserIsolationTest {
         });
         when(codingActivityRepository.findAllByUserIdAndDeletedAtUtcIsNullAndActivityDateBetweenOrderByActivityDateDescIdDesc(anyLong(), any(), any()))
                 .thenReturn(List.of());
-        when(codingActivityRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByActivityDateDescIdDesc(anyLong())).thenReturn(List.of());
+        when(codingActivityRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByActivityDateDescIdDesc(anyLong()))
+                .thenAnswer(inv -> {
+                    Long uid = inv.getArgument(0);
+                    return codings.stream().filter(c -> uid.equals(c.getUserId()) && c.getDeletedAtUtc() == null).toList();
+                });
 
         when(projectRepository.findByIdAndUserIdAndDeletedAtUtcIsNull(anyLong(), anyLong())).thenAnswer(inv -> {
             Long id = inv.getArgument(0);
             Long uid = inv.getArgument(1);
             return projects.stream().filter(p -> id.equals(p.getId()) && uid.equals(p.getUserId()) && p.getDeletedAtUtc() == null).findFirst();
         });
-        when(projectRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByUpdatedAtUtcDescIdDesc(anyLong())).thenReturn(List.of());
+        when(projectRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByUpdatedAtUtcDescIdDesc(anyLong()))
+                .thenAnswer(inv -> {
+                    Long uid = inv.getArgument(0);
+                    return projects.stream().filter(p -> uid.equals(p.getUserId()) && p.getDeletedAtUtc() == null).toList();
+                });
         when(projectMilestoneRepository.findByIdAndUserIdAndProjectIdAndDeletedAtUtcIsNull(anyLong(), anyLong(), anyLong()))
                 .thenAnswer(inv -> {
                     Long id = inv.getArgument(0);
@@ -261,7 +269,11 @@ class TwoUserIsolationTest {
             Long uid = inv.getArgument(1);
             return jobs.stream().filter(j -> id.equals(j.getId()) && uid.equals(j.getUserId()) && j.getDeletedAtUtc() == null).findFirst();
         });
-        when(jobApplicationRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByAppliedDateDescIdDesc(anyLong())).thenReturn(List.of());
+        when(jobApplicationRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByAppliedDateDescIdDesc(anyLong()))
+                .thenAnswer(inv -> {
+                    Long uid = inv.getArgument(0);
+                    return jobs.stream().filter(j -> uid.equals(j.getUserId()) && j.getDeletedAtUtc() == null).toList();
+                });
         when(jobApplicationRepository.findAllByUserIdAndDeletedAtUtcIsNullAndAppliedDateBetween(anyLong(), any(), any())).thenReturn(List.of());
         when(jobFollowupRepository.findByIdAndUserIdAndDeletedAtUtcIsNull(anyLong(), anyLong())).thenAnswer(inv -> {
             Long id = inv.getArgument(0);
@@ -485,6 +497,16 @@ class TwoUserIsolationTest {
                 .andExpect(status().isNotFound());
         mockMvc.perform(get("/api/ai/jd-analysis/" + bJob.getId()).cookie(cookieA))
                 .andExpect(status().isNotFound());
+
+        // 8. Global Search (/api/search): User B finds owned records; User A gets zero hits
+        for (String term : List.of("secret task", "Private Repo", "Secret Corp", "LRU Cache")) {
+            mockMvc.perform(get("/api/search").param("q", term).cookie(cookieB))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items.length()").value(1));
+            mockMvc.perform(get("/api/search").param("q", term).cookie(cookieA))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items.length()").value(0));
+        }
     }
 
     private Cookie registerAndLogin(String email, String phone, String fullName) throws Exception {

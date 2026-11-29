@@ -75,8 +75,8 @@ public class GitHubClient {
         ensureSuccess(response, username);
         JsonNode root = parseJson(response.body());
         return new GitHubUserInfo(
-                root.path("login").asText(username),
-                root.path("html_url").asText("https://github.com/" + username)
+                root.path("login").asString(username),
+                root.path("html_url").asString("https://github.com/" + username)
         );
     }
 
@@ -160,11 +160,11 @@ public class GitHubClient {
             String pushedRaw = textOrNull(node, "pushed_at");
             Instant pushedAt = pushedRaw != null ? parseInstantSafe(pushedRaw) : null;
             repos.add(new GitHubRepoDto(
-                    node.path("name").asText(""),
-                    node.path("full_name").asText(""),
+                    node.path("name").asString(""),
+                    node.path("full_name").asString(""),
                     textOrNull(node, "language"),
                     pushedAt,
-                    node.path("html_url").asText(""),
+                    node.path("html_url").asString(""),
                     textOrNull(node, "description"),
                     node.path("stargazers_count").asInt(0),
                     node.path("fork").asBoolean(false),
@@ -283,7 +283,7 @@ public class GitHubClient {
     private ParsedGitHubEvent toParsedEvent(JsonNode node) {
         String id = textOrNull(node, "id");
         String type = textOrNull(node, "type");
-        String repoName = node.path("repo").path("name").asText("");
+        String repoName = node.path("repo").path("name").asString("");
         String createdAtRaw = textOrNull(node, "created_at");
         if (id == null || type == null || repoName.isBlank() || createdAtRaw == null) {
             return null;
@@ -303,27 +303,27 @@ public class GitHubClient {
             int distinctSize = payload.path("distinct_size").asInt(0);
             int commitsLen = payload.path("commits").isArray() ? payload.path("commits").size() : 0;
             commitCount = size > 0 ? size : (distinctSize > 0 ? distinctSize : (commitsLen > 0 ? commitsLen : 1));
-            String ref = payload.path("ref").asText("").replace("refs/heads/", "");
+            String ref = payload.path("ref").asString("").replace("refs/heads/", "");
             summary = "Pushed " + commitCount + " commit(s)" + (ref.isBlank() ? "" : " to " + ref);
         } else if ("PullRequestEvent".equals(type)) {
-            String action = payload.path("action").asText("updated");
-            String prTitle = payload.path("pull_request").path("title").asText("");
-            String prUrl = payload.path("pull_request").path("html_url").asText("");
+            String action = payload.path("action").asString("updated");
+            String prTitle = payload.path("pull_request").path("title").asString("");
+            String prUrl = payload.path("pull_request").path("html_url").asString("");
             if (!prUrl.isBlank()) {
                 htmlUrl = prUrl;
             }
             summary = "Pull request " + action + (prTitle.isBlank() ? "" : ": " + prTitle);
         } else if ("IssuesEvent".equals(type)) {
-            String action = payload.path("action").asText("updated");
-            String issueTitle = payload.path("issue").path("title").asText("");
-            String issueUrl = payload.path("issue").path("html_url").asText("");
+            String action = payload.path("action").asString("updated");
+            String issueTitle = payload.path("issue").path("title").asString("");
+            String issueUrl = payload.path("issue").path("html_url").asString("");
             if (!issueUrl.isBlank()) {
                 htmlUrl = issueUrl;
             }
             summary = "Issue " + action + (issueTitle.isBlank() ? "" : ": " + issueTitle);
         } else if ("CreateEvent".equals(type)) {
-            String refType = payload.path("ref_type").asText("resource");
-            String ref = payload.path("ref").asText("");
+            String refType = payload.path("ref_type").asString("resource");
+            String ref = payload.path("ref").asString("");
             summary = "Created " + refType + (ref.isBlank() ? "" : " " + ref);
         } else if ("ForkEvent".equals(type)) {
             summary = "Forked repository";
@@ -359,7 +359,7 @@ public class GitHubClient {
         if (val.isMissingNode() || val.isNull()) {
             return null;
         }
-        String text = val.asText();
+        String text = val.asString("");
         return text == null || text.isBlank() ? null : text;
     }
 
