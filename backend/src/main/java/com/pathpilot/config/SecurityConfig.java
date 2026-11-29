@@ -3,6 +3,7 @@ package com.pathpilot.config;
 import com.pathpilot.ai.AiRateLimitFilter;
 import com.pathpilot.common.ApiErrorResponse;
 import com.pathpilot.security.AuthRateLimitFilter;
+import com.pathpilot.security.DemoReadOnlyFilter;
 import com.pathpilot.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -39,6 +40,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final AuthRateLimitFilter authRateLimitFilter;
     private final AiRateLimitFilter aiRateLimitFilter;
+    private final DemoReadOnlyFilter demoReadOnlyFilter;
     private final ObjectMapper objectMapper;
     private final Environment environment;
 
@@ -47,6 +49,7 @@ public class SecurityConfig {
             JwtAuthenticationFilter jwtAuthenticationFilter,
             AuthRateLimitFilter authRateLimitFilter,
             AiRateLimitFilter aiRateLimitFilter,
+            DemoReadOnlyFilter demoReadOnlyFilter,
             ObjectMapper objectMapper,
             Environment environment
     ) {
@@ -54,6 +57,7 @@ public class SecurityConfig {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.authRateLimitFilter = authRateLimitFilter;
         this.aiRateLimitFilter = aiRateLimitFilter;
+        this.demoReadOnlyFilter = demoReadOnlyFilter;
         this.objectMapper = objectMapper;
         this.environment = environment;
     }
@@ -101,7 +105,8 @@ public class SecurityConfig {
                 })
                 .addFilterBefore(authRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(aiRateLimitFilter, JwtAuthenticationFilter.class);
+                .addFilterAfter(demoReadOnlyFilter, JwtAuthenticationFilter.class)
+                .addFilterAfter(aiRateLimitFilter, DemoReadOnlyFilter.class);
 
         return http.build();
     }

@@ -42,10 +42,10 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<UserDto> login(@Valid @RequestBody LoginRequest request) {
         AuthService.LoginResult result = authService.login(request);
-        ResponseCookie cookie = buildAuthCookie(
-                result.token(),
-                Duration.ofMinutes(appProperties.jwt().expirationMinutes())
-        );
+        Duration cookieAge = Boolean.TRUE.equals(request.rememberMe())
+                ? Duration.ofDays(7)
+                : Duration.ofMinutes(appProperties.jwt().expirationMinutes());
+        ResponseCookie cookie = buildAuthCookie(result.token(), cookieAge);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())

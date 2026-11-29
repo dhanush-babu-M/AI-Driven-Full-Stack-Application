@@ -123,7 +123,12 @@ public class AuthService {
                         "User profile not found."
                 ));
 
-        String token = jwtService.generateToken(user);
+        long ttlSeconds = Boolean.TRUE.equals(request.rememberMe())
+                ? 7L * 24 * 60 * 60
+                : 0L;
+        String token = ttlSeconds > 0
+                ? jwtService.generateToken(user, ttlSeconds)
+                : jwtService.generateToken(user);
         return new LoginResult(toDto(user, profile), token);
     }
 
@@ -148,11 +153,13 @@ public class AuthService {
     }
 
     private UserDto toDto(User user, UserProfile profile) {
+        boolean isDemo = "DEMO".equalsIgnoreCase(user.getRole())
+                || "demo@pathpilot.local".equalsIgnoreCase(user.getEmail());
         return new UserDto(
                 user.getId(),
                 profile.getFullName(),
                 user.getEmail(),
-                user.getPhone(),
+                isDemo ? "0000000000" : user.getPhone(),
                 user.getRole(),
                 profile.getTimeZone(),
                 user.getCreatedAtUtc()

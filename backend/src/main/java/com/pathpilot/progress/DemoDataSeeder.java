@@ -81,9 +81,9 @@ public class DemoDataSeeder implements CommandLineRunner {
 
         User demoUser = new User();
         demoUser.setEmail(DEMO_EMAIL);
-        demoUser.setPhone("9000000000");
+        demoUser.setPhone("0000000000");
         demoUser.setPasswordHash(passwordEncoder.encode("DemoUser123"));
-        demoUser.setRole("USER");
+        demoUser.setRole("DEMO");
         demoUser.setActive(true);
         User savedUser = userRepository.save(demoUser);
         Long userId = savedUser.getId();

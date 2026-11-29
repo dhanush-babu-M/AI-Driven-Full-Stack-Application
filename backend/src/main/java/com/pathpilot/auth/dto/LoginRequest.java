@@ -7,10 +7,16 @@ public record LoginRequest(
         String identifier,
 
         @NotBlank(message = "Password is required.")
-        String password
+        String password,
+
+        Boolean rememberMe
 ) {
+    public LoginRequest(String identifier, String password) {
+        this(identifier, password, false);
+    }
+
     @Override
     public String toString() {
-        return "LoginRequest[identifier=" + identifier + ", password=[REDACTED]]";
+        return "LoginRequest[identifier=" + identifier + ", rememberMe=" + Boolean.TRUE.equals(rememberMe) + ", password=[REDACTED]]";
     }
 }

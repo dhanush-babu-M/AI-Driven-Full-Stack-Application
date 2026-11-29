@@ -1,0 +1,58 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pathpilot-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-pathpilot}
+      MYSQL_USER: ${DB_USERNAME:-pathpilot}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pathpilot_local_dev}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-pathpilot_root_local}
+    ports:
+      - "3306:3306"
+    volumes:
+      - pathpilot_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pathpilot-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-pathpilot}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-pathpilot}
+      DB_USERNAME: ${DB_USERNAME:-pathpilot}
+      DB_PASSWORD: ${DB_PASSWORD:-pathpilot_local_dev}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      JWT_SECRET: ${JWT_SECRET:-pathpilot-local-dev-secret-change-this-32bytes}
+      JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-30}
+      JWT_COOKIE_NAME: ${JWT_COOKIE_NAME:-pathpilot_token}
+      JWT_COOKIE_SECURE: ${JWT_COOKIE_SECURE:-false}
+      JWT_COOKIE_SAME_SITE: ${JWT_COOKIE_SAME_SITE:-Lax}
+      GITHUB_TOKEN_ENCRYPTION_KEY: ${GITHUB_TOKEN_ENCRYPTION_KEY:-pathpilot-local-dev-aes-key-32bytes!!}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
+      UPLOADS_DIR: /app/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      - pathpilot_uploads:/app/uploads
+
+volumes:
+  pathpilot_mysql_data:
+  pathpilot_uploads:

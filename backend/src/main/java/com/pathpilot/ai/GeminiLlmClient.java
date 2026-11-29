@@ -169,7 +169,7 @@ public class GeminiLlmClient implements LlmClient {
         if (!parts.isArray() || parts.isEmpty()) {
             throw new LlmException(LlmException.Reason.INVALID_RESPONSE, "AI response contained no content parts.");
         }
-        String text = parts.get(0).path("text").asText("");
+        String text = parts.get(0).path("text").asString("");
         if (text.isBlank()) {
             throw new LlmException(LlmException.Reason.INVALID_RESPONSE, "AI response text was blank.");
         }

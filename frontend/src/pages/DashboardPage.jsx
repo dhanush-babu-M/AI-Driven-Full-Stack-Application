@@ -4,11 +4,14 @@ import {
   createAiTaskProposal,
   fetchAiRecommendation,
   fetchDashboard,
+  updateTaskStatus,
 } from '../api/client';
 import { notifyAiInboxChanged, openAiAgent, openAiInbox } from '../hooks/useAiInbox';
+import { notifyRemindersChanged } from '../hooks/useReminders';
 import Card from '../components/Card';
 import CategoryChip from '../components/CategoryChip';
 import EmptyState from '../components/EmptyState';
+import ErrorBanner from '../components/ErrorBanner';
 import ProfileQuickLinkPills from '../components/ProfileQuickLinkPills';
 import ProgressBar from '../components/ProgressBar';
 import SourceTag from '../components/SourceTag';
@@ -170,11 +173,11 @@ function DailyHeroRing({ completionRate, completedCount, plannedCount }) {
             </>
           ) : (
             <>
-              <span className="text-2xl font-bold text-ink leading-none">
+              <span className="text-2xl font-bold text-ink leading-none tabular-nums">
                 {Math.round(clamped)}%
               </span>
               <span className="mt-1 text-xs font-medium text-muted">Completed</span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-slate-500 tabular-nums">
                 {completedCount}/{plannedCount}
               </span>
             </>
@@ -196,10 +199,12 @@ export default function DashboardPage() {
   const [aiRec, setAiRec] = useState(null);
   const [aiRefreshing, setAiRefreshing] = useState(false);
   const [proposingTask, setProposingTask] = useState(false);
+  const [togglingTaskId, setTogglingTaskId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [hideGithubCard, setHideGithubCard] = useState(false);
   const [toast, setToast] = useState({ message: '', type: 'info' });
+  const isDemoUser = user?.role === 'DEMO' || user?.email === 'demo@pathpilot.local';
 
   const loadDashboard = async () => {
     setLoading(true);
@@ -251,6 +256,36 @@ export default function DashboardPage() {
       setToast({ message: err?.message || 'Unable to queue task proposal.', type: 'error' });
     } finally {
       setProposingTask(false);
+    }
+  };
+
+  const handleToggleFocusTask = async (task) => {
+    if (isDemoUser) {
+      setToast({
+        message: 'Demo account is read-only. Register a free account to check off tasks.',
+        type: 'info',
+      });
+      return;
+    }
+    if (!task?.id || togglingTaskId === task.id) return;
+    const nextStatus = task.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED';
+    setTogglingTaskId(task.id);
+    try {
+      await updateTaskStatus(task.id, { status: nextStatus });
+      notifyRemindersChanged();
+      const refreshed = await fetchDashboard(clock.isoDate);
+      setDashboard(refreshed);
+      setToast({
+        message:
+          nextStatus === 'COMPLETED'
+            ? `Marked "${task.title}" as completed.`
+            : `Moved "${task.title}" back to pending.`,
+        type: 'success',
+      });
+    } catch (err) {
+      setToast({ message: err?.message || 'Unable to update task status.', type: 'error' });
+    } finally {
+      setTogglingTaskId(null);
     }
   };
 
@@ -329,28 +364,42 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-card border border-skipped/30 bg-skipped-soft p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-        >
-          <p className="text-sm font-medium text-skipped">{error}</p>
-          <button
-            type="button"
-            onClick={loadDashboard}
-            className="self-start sm:self-auto rounded-pill bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink border border-border hover:bg-canvas"
-          >
-            Retry
-          </button>
-        </div>
-      )}
+      <ErrorBanner message={error} onRetry={loadDashboard} />
 
       {loading && !dashboard ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5 sm:gap-6">
-          {[5, 4, 3, 3, 3, 3, 3].map((span, idx) => (
-            <Card key={idx} className={`xl:col-span-${span} animate-pulse min-h-[180px]`}>
-              <div className="h-4 w-32 rounded bg-slate-200" />
-              <div className="mt-4 h-20 rounded-xl bg-slate-100" />
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Loading dashboard metrics"
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5 sm:gap-6"
+        >
+          <Card className="md:col-span-2 xl:col-span-5 animate-pulse min-h-[240px]">
+            <div className="h-4 w-32 rounded bg-slate-200" />
+            <div className="mt-6 flex items-center gap-6">
+              <div className="h-32 w-32 rounded-full bg-slate-100 shrink-0" />
+              <div className="flex-1 space-y-3">
+                <div className="h-3.5 w-full rounded bg-slate-100" />
+                <div className="h-3.5 w-5/6 rounded bg-slate-100" />
+                <div className="h-3.5 w-4/6 rounded bg-slate-100" />
+              </div>
+            </div>
+          </Card>
+          <Card className="xl:col-span-4 animate-pulse min-h-[240px]">
+            <div className="h-4 w-32 rounded bg-slate-200" />
+            <div className="mt-5 space-y-2.5">
+              <div className="h-12 w-full rounded-xl bg-slate-100" />
+              <div className="h-12 w-full rounded-xl bg-slate-100" />
+              <div className="h-12 w-full rounded-xl bg-slate-100" />
+            </div>
+          </Card>
+          <Card className="xl:col-span-3 animate-pulse min-h-[240px]">
+            <div className="h-4 w-28 rounded bg-slate-200" />
+            <div className="mt-5 h-24 w-full rounded-xl bg-slate-100" />
+          </Card>
+          {[3, 3, 3, 3].map((span, idx) => (
+            <Card key={idx} className={`xl:col-span-${span} animate-pulse min-h-[168px]`}>
+              <div className="h-4 w-28 rounded bg-slate-200" />
+              <div className="mt-5 h-16 w-full rounded-xl bg-slate-100" />
             </Card>
           ))}
         </div>
@@ -438,21 +487,25 @@ export default function DashboardPage() {
               <ul className="mt-4 space-y-2.5 flex-1">
                 {today.focusTasks.map((task) => {
                   const isDone = task.status === 'COMPLETED';
+                  const isBusy = togglingTaskId === task.id;
                   return (
                     <li
                       key={task.id}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-border/70 bg-canvas/60 px-3 py-2.5"
+                      className="flex items-start justify-between gap-3 rounded-xl border border-border/70 bg-canvas/60 px-3 py-2.5 hover:border-primary/30 transition-colors duration-fast"
                     >
                       <label
-                        title="Task status updates arrive in Prompt 5 (Planner)"
-                        className="flex items-start gap-2.5 min-w-0 cursor-not-allowed"
+                        title={isDemoUser ? 'Demo account is read-only' : `Mark "${task.title}" ${isDone ? 'pending' : 'completed'}`}
+                        className={`flex items-start gap-2.5 min-w-0 ${
+                          isDemoUser ? 'cursor-not-allowed' : 'cursor-pointer'
+                        }`}
                       >
                         <input
                           type="checkbox"
                           checked={isDone}
-                          disabled
+                          disabled={isBusy || isDemoUser}
+                          onChange={() => handleToggleFocusTask(task)}
                           aria-label={task.title}
-                          className="mt-0.5 h-4 w-4 rounded border-border text-primary disabled:opacity-70"
+                          className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
                         />
                         <span className="min-w-0">
                           <span
@@ -468,7 +521,7 @@ export default function DashboardPage() {
                         </span>
                       </label>
                       {task.durationMinutes != null && (
-                        <span className="shrink-0 text-xs font-medium text-muted">
+                        <span className="shrink-0 text-xs font-medium text-muted tabular-nums">
                           {task.durationMinutes}m
                         </span>
                       )}

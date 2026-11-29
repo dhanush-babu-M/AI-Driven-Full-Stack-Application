@@ -160,6 +160,8 @@ class DemoDashboardIntegrationTest {
                 users.values().stream().anyMatch(u -> u.getEmail().equalsIgnoreCase(inv.getArgument(0, String.class))));
         when(userRepository.findByEmailIgnoreCase(anyString())).thenAnswer(inv ->
                 users.values().stream().filter(u -> u.getEmail().equalsIgnoreCase(inv.getArgument(0, String.class))).findFirst());
+        when(userRepository.findById(anyLong())).thenAnswer(inv ->
+                Optional.ofNullable(users.get(inv.getArgument(0, Long.class))));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> {
             User u = inv.getArgument(0);
             if (u.getId() == null) u.setId(seq.getAndIncrement());
@@ -299,5 +301,28 @@ class DemoDashboardIntegrationTest {
                 .andExpect(jsonPath("$.currentProject.progress").value(75.0))
                 .andExpect(jsonPath("$.recentApplications.length()").value(3))
                 .andExpect(jsonPath("$.hasGithubActivity").value(true));
+
+        mockMvc.perform(get("/api/auth/me")
+                        .cookie(new Cookie("pathpilot_token", token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("DEMO"))
+                .andExpect(jsonPath("$.phone").value("0000000000"));
+
+        mockMvc.perform(post("/api/tasks")
+                        .cookie(new Cookie("pathpilot_token", token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Should be blocked in demo",
+                                  "category": "LEARNING",
+                                  "scheduledDate": "2026-11-29"
+                                }
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("DEMO_READ_ONLY"));
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .cookie(new Cookie("pathpilot_token", token)))
+                .andExpect(status().isOk());
     }
 }

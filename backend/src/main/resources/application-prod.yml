@@ -1,0 +1,62 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:pathpilot}?useSSL=true&requireSSL=true&serverTimezone=UTC}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:5}
+      minimum-idle: 1
+      connection-timeout: 10000
+      max-lifetime: 300000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    validate-on-migrate: true
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:30}
+    cookie-name: ${JWT_COOKIE_NAME:pathpilot_token}
+    # Production requires HTTPS; cross-site frontends (e.g. Vercel -> Render) require SameSite=None with Secure=true.
+    cookie-secure: ${JWT_COOKIE_SECURE:true}
+    cookie-same-site: ${JWT_COOKIE_SAME_SITE:None}
+  rate-limit:
+    auth-max: ${AUTH_RATE_LIMIT_MAX:10}
+    auth-window-seconds: ${AUTH_RATE_LIMIT_WINDOW_SECONDS:60}
+  github:
+    token-encryption-key: ${GITHUB_TOKEN_ENCRYPTION_KEY:}
+    connect-timeout-ms: ${GITHUB_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${GITHUB_READ_TIMEOUT_MS:10000}
+    api-base-url: ${GITHUB_API_BASE_URL:https://api.github.com}
+  uploads:
+    dir: ${UPLOADS_DIR:/app/uploads}
+  ai:
+    provider: ${LLM_PROVIDER:gemini}
+    api-key: ${LLM_API_KEY:}
+    model: ${LLM_MODEL:gemini-3.5-flash-lite}
+    base-url: ${LLM_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+    timeout-ms: ${LLM_TIMEOUT_MS:15000}
+    max-retries: ${LLM_MAX_RETRIES:2}
+    rate-limit-max: ${AI_RATE_LIMIT_MAX:10}
+    rate-limit-window-seconds: ${AI_RATE_LIMIT_WINDOW_SECONDS:60}

@@ -40,6 +40,10 @@ export function fetchHealth() {
   return apiFetch('/api/health');
 }
 
+export function searchWorkspace(query) {
+  return apiFetch(`/api/search?q=${encodeURIComponent(query)}`);
+}
+
 export function registerUser(payload) {
   return apiFetch('/api/auth/register', {
     method: 'POST',

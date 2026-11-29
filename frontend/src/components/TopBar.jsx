@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '../config/app';
 import { useAuth } from '../context/AuthContext';
 import { formatTime12h } from '../utils/taskCategories';
+import CommandPalette from './CommandPalette';
 
 function getInitials(fullName) {
   if (!fullName) return 'U';
@@ -28,10 +29,21 @@ export default function TopBar({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const menuRef = useRef(null);
   const notifRef = useRef(null);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -71,27 +83,30 @@ export default function TopBar({
           </svg>
         </button>
 
-        <div className="relative flex-1 max-w-[200px] sm:max-w-xs md:max-w-sm">
-          <svg
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path strokeLinecap="round" d="m21 21-4.35-4.35" />
-          </svg>
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search anything..."
-            aria-label="Search anything"
-            className="w-full rounded-pill border border-border bg-canvas pl-9 pr-3 py-1.5 text-xs sm:text-sm text-ink placeholder:text-slate-500 focus:outline-none focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-fast"
-          />
-        </div>
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          aria-label="Search workspace or run command"
+          className="flex flex-1 max-w-[240px] sm:max-w-xs md:max-w-sm items-center justify-between gap-2 rounded-pill border border-border bg-canvas px-3 py-1.5 text-left text-xs sm:text-sm text-slate-500 hover:bg-surface hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 transition-colors duration-fast"
+        >
+          <span className="flex items-center gap-2 min-w-0">
+            <svg
+              className="h-4 w-4 shrink-0 text-slate-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path strokeLinecap="round" d="m21 21-4.35-4.35" />
+            </svg>
+            <span className="truncate">Search tasks, projects, jobs...</span>
+          </span>
+          <kbd className="hidden md:inline-flex shrink-0 items-center rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted">
+            Ctrl K
+          </kbd>
+        </button>
       </div>
 
       {/* Right: AI Assistant + Approval Inbox + Notification bell + User chip dropdown */}
@@ -305,6 +320,13 @@ export default function TopBar({
           )}
         </div>
       </div>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onOpenAiAgent={onOpenAiAgent}
+        onOpenAiInbox={onOpenAiInbox}
+      />
     </header>
   );
 }

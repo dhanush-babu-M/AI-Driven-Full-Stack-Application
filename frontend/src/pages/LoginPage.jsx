@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ApiError } from '../api/client';
+import { ApiError, fetchHealth } from '../api/client';
 import { PaperPlaneIcon } from '../components/BrandMark';
 import {
   APP_NAME,
@@ -237,6 +237,22 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [forgotHelpOpen, setForgotHelpOpen] = useState(false);
+  const [demoAvailable, setDemoAvailable] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchHealth()
+      .then((res) => {
+        if (active && res?.demoEnabled) {
+          setDemoAvailable(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Register form state (never persisted)
   const [regValues, setRegValues] = useState(INITIAL_REGISTER_VALUES);
@@ -267,11 +283,25 @@ export default function LoginPage() {
     setLoginError('');
     setIsLoggingIn(true);
     try {
-      await login(trimmedIdentifier, loginPassword);
+      await login(trimmedIdentifier, loginPassword, rememberMe);
       setLoginPassword('');
       navigate('/welcome', { replace: true });
     } catch (err) {
       setLoginError(err?.message || 'Unable to sign in. Please try again.');
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    if (isLoggingIn) return;
+    setLoginError('');
+    setIsLoggingIn(true);
+    try {
+      await login('demo@pathpilot.local', 'DemoUser123', false);
+      navigate('/welcome', { replace: true });
+    } catch (err) {
+      setLoginError(err?.message || 'Demo login is unavailable on this server.');
     } finally {
       setIsLoggingIn(false);
     }
@@ -539,24 +569,25 @@ export default function LoginPage() {
                     <span>Remember me</span>
                   </label>
 
-                  <span className="relative group inline-flex items-center">
-                    <button
-                      type="button"
-                      aria-disabled="true"
-                      title="Coming soon"
-                      onClick={(e) => e.preventDefault()}
-                      className="text-xs sm:text-sm font-medium text-slate-600 cursor-not-allowed underline decoration-dotted underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5"
-                    >
-                      Forgot password?
-                    </button>
-                    <span
-                      role="tooltip"
-                      className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-fast absolute bottom-full right-0 mb-1.5 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1 text-xs font-medium text-white shadow-card"
-                    >
-                      Coming soon
-                    </span>
-                  </span>
+                  <button
+                    type="button"
+                    aria-expanded={forgotHelpOpen}
+                    onClick={() => setForgotHelpOpen((prev) => !prev)}
+                    className="text-xs sm:text-sm font-medium text-primary hover:text-primary-hover underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 py-0.5"
+                  >
+                    Password help?
+                  </button>
                 </div>
+
+                {forgotHelpOpen && (
+                  <div
+                    role="region"
+                    aria-label="Account recovery information"
+                    className="rounded-xl border border-primary/20 bg-primary-soft/70 px-3.5 py-2.5 text-xs text-body leading-relaxed"
+                  >
+                    PathPilot does not send outbound password-reset emails in this deployment. Use your saved browser/password-manager credentials, or register a fresh workspace account.
+                  </div>
+                )}
 
                 <button
                   type="submit"
@@ -565,6 +596,17 @@ export default function LoginPage() {
                 >
                   {isLoggingIn ? 'Signing in...' : 'Login'}
                 </button>
+
+                {demoAvailable && (
+                  <button
+                    type="button"
+                    disabled={isLoggingIn}
+                    onClick={handleDemoLogin}
+                    className="w-full rounded-pill border border-border bg-canvas px-5 py-2 text-xs sm:text-sm font-semibold text-ink hover:bg-primary-soft hover:text-primary hover:border-primary/30 disabled:opacity-60 transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    Try Read-Only Demo Account
+                  </button>
+                )}
               </form>
 
               <p className="mt-5 text-center text-sm text-slate-600">

@@ -30,8 +30,8 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, [refreshUser]);
 
-  const login = useCallback(async (identifier, password) => {
-    const loggedInUser = await loginUser({ identifier, password });
+  const login = useCallback(async (identifier, password, rememberMe = false) => {
+    const loggedInUser = await loginUser({ identifier, password, rememberMe });
     // Set the one-time /welcome flag before updating user state so PublicOnlyRoute redirects cleanly.
     sessionStorage.setItem(WELCOME_FLAG_KEY, '1');
     setUser(loggedInUser);

@@ -30,9 +30,8 @@ public final class ReportDtos {
     }
 
     public record UpdateLearningTargetsRequest(
-            @Valid
             @NotNull(message = "Targets list is required.")
-            List<LearningTargetDto> targets
+            List<@Valid LearningTargetDto> targets
     ) {
     }
 

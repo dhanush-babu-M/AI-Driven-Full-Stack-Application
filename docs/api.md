@@ -39,7 +39,8 @@ All error responses (`400`, `401`, `409`, `429`, `500`) return:
   {
     "status": "UP",
     "appName": "PathPilot",
-    "time": "2026-11-26T13:00:00Z"
+    "time": "2026-11-26T13:00:00Z",
+    "demoEnabled": true
   }
   ```
 
@@ -81,11 +82,12 @@ All error responses (`400`, `401`, `409`, `429`, `500`) return:
 - **Method & Path:** `POST /api/auth/login`
 - **Auth:** Public
 - **Rate Limit:** 5 attempts per 60 seconds per IP (`429 Too Many Requests` on 6th rapid request)
-- **Request Body (`identifier` accepts email OR phone):**
+- **Request Body (`identifier` accepts email OR phone; optional `rememberMe` extends cookie & JWT lifetime to 7 days):**
   ```json
   {
     "identifier": "alex@example.com",
-    "password": "Password123"
+    "password": "Password123",
+    "rememberMe": false
   }
   ```
 - **Response (`200 OK`):**
@@ -237,11 +239,17 @@ Every report is reproducible from raw records (`ProgressCalculator` + repositori
 
 ---
 
+## Global Workspace Search (Requires Auth)
+
+- `GET /api/search?q=...` — Searches tasks, projects, job applications, and coding practice entries owned strictly by `CurrentUser.id()` (top 4 matches per category, query trimmed and capped at 80 characters).
+
+---
+
 ## Security Headers, Consistent Error Shape & Swagger UI
 
 - **Security Headers (`SecurityConfig`)**: Every HTTP response enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin`.
 - **Consistent Error Shape (`GlobalExceptionHandler`)**: All 4xx/5xx responses return `{ timestamp, status, code, message, fieldErrors }` with zero Java stack traces or internal exception class names exposed.
-- **Swagger / OpenAPI (`OpenApiConfig`)**: Under the `local` Spring profile, `/swagger-ui.html` groups all 14 controllers with `@Tag` descriptions and documents the `cookieAuth` (`pathpilot_token` httpOnly cookie) scheme.
+- **Swagger / OpenAPI (`OpenApiConfig`)**: Under the `local` Spring profile, `/swagger-ui.html` groups all 15 controllers with `@Tag` descriptions and documents the `cookieAuth` (`pathpilot_token` httpOnly cookie) scheme.
 - **Performance (`V12__performance_indexes.sql`)**: Composite indexes on `tasks`, `project_milestones`, `project_worklogs`, `ai_proposals`, and `record_history`, plus batched loading in `ProjectService.listProjects` and `GoalService.listGoals` to prevent N+1 queries.
 
 
