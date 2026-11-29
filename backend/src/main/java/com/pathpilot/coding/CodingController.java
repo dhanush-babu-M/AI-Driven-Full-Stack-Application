@@ -8,6 +8,7 @@ import com.pathpilot.coding.dto.CodingDtos.DayActivityDetailResponse;
 import com.pathpilot.coding.dto.CodingDtos.HeatmapResponse;
 import com.pathpilot.planner.dto.RecordHistoryDto;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/coding")
+@Tag(name = "Coding Activity", description = "Manual coding practice logs, source-separated heatmaps, honest streaks, and day details")
 public class CodingController {
 
     private final CodingService codingService;

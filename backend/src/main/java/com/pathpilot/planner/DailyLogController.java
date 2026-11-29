@@ -6,6 +6,7 @@ import com.pathpilot.planner.dto.DailyLogDtos.LearningRecordDto;
 import com.pathpilot.planner.dto.DailyLogDtos.LearningRecordRequest;
 import com.pathpilot.planner.dto.DailyLogDtos.RestDayRequest;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
+@Tag(name = "Daily Logs & Learning Records", description = "Daily reflections, confirmed rest days, and manual learning topic logs")
 public class DailyLogController {
 
     private final DailyLogService dailyLogService;
@@ -40,7 +42,7 @@ public class DailyLogController {
     @PutMapping("/api/daily-logs/{date}")
     public ResponseEntity<DailyLogResponse> saveNote(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @RequestBody DailyLogRequest request
+            @Valid @RequestBody DailyLogRequest request
     ) {
         return ResponseEntity.ok(dailyLogService.saveNote(CurrentUser.id(), date, request));
     }
@@ -48,7 +50,7 @@ public class DailyLogController {
     @PostMapping("/api/daily-logs/{date}/rest-day")
     public ResponseEntity<DailyLogResponse> confirmRestDay(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @RequestBody(required = false) RestDayRequest request
+            @Valid @RequestBody(required = false) RestDayRequest request
     ) {
         return ResponseEntity.ok(dailyLogService.confirmRestDay(CurrentUser.id(), date, request));
     }

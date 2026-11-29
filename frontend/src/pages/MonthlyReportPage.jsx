@@ -9,6 +9,7 @@ import {
   updateLearningTargets,
 } from '../api/client';
 import Card from '../components/Card';
+import ErrorBanner from '../components/ErrorBanner';
 import ProgressBar from '../components/ProgressBar';
 import SourceTag from '../components/SourceTag';
 import Toast from '../components/Toast';
@@ -85,6 +86,7 @@ export default function MonthlyReportPage() {
 
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [regenerating, setRegenerating] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [targetsModalOpen, setTargetsModalOpen] = useState(false);
@@ -113,11 +115,14 @@ export default function MonthlyReportPage() {
   const loadReport = useCallback(async () => {
     if (!validMonth) return;
     setLoading(true);
+    setLoadError('');
     try {
       const data = await fetchMonthlyReport(yearMonth);
       setReport(data);
     } catch (err) {
-      setToast({ message: err?.message || 'Unable to load monthly report.', type: 'error' });
+      const msg = err?.message || 'Unable to load monthly report.';
+      setLoadError(msg);
+      setToast({ message: msg, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -347,9 +352,7 @@ export default function MonthlyReportPage() {
           <p className="text-sm text-muted py-6 text-center">Loading monthly report for {yearMonth}...</p>
         </Card>
       ) : !report ? (
-        <Card>
-          <p className="text-sm text-skipped py-6 text-center">Could not load report for {yearMonth}.</p>
-        </Card>
+        <ErrorBanner message={loadError || `Could not load report for ${yearMonth}.`} onRetry={loadReport} />
       ) : (
         <>
           {!report.hasAnyData && (
@@ -552,7 +555,11 @@ export default function MonthlyReportPage() {
                 </div>
               ) : (
                 <div className="mt-4 flex flex-col sm:flex-row items-center gap-6">
-                  <div className="relative h-48 w-48 shrink-0">
+                  <div
+                    role="img"
+                    aria-label={`Coding practice donut chart: ${codingPractice.totalEntries} manual entries (${codingPractice.solvedCount} solved)`}
+                    className="relative h-48 w-48 shrink-0"
+                  >
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie

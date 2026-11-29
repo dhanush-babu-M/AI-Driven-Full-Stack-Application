@@ -8,6 +8,7 @@ import com.pathpilot.planner.dto.TaskReminderRequest;
 import com.pathpilot.planner.dto.TaskRequest;
 import com.pathpilot.planner.dto.TaskStatusRequest;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tasks")
+@Tag(name = "Planner Tasks", description = "Daily planner task CRUD, status changes, rescheduling, carry-forward, reminders, and audit history")
 public class TaskController {
 
     private final TaskService taskService;
@@ -85,7 +87,7 @@ public class TaskController {
     @PatchMapping("/{id}/reminder")
     public ResponseEntity<TaskDto> updateReminder(
             @PathVariable Long id,
-            @RequestBody TaskReminderRequest request
+            @Valid @RequestBody TaskReminderRequest request
     ) {
         return ResponseEntity.ok(taskService.updateReminder(CurrentUser.id(), id, request));
     }

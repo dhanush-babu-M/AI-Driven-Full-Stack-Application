@@ -28,4 +28,6 @@ public interface CodingActivityRepository extends JpaRepository<CodingActivity, 
     );
 
     Optional<CodingActivity> findByIdAndUserIdAndDeletedAtUtcIsNull(Long id, Long userId);
+
+    Optional<CodingActivity> findByIdAndUserId(Long id, Long userId);
 }

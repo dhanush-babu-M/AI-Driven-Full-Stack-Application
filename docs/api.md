@@ -235,6 +235,16 @@ Every report is reproducible from raw records (`ProgressCalculator` + repositori
 - `PUT /api/reports/learning-targets` — Saves per-technology monthly target hours (`[{ topic, targetHours }]`) on `user_profiles.learning_targets_json` so Learning Progress bars only show `%` when a target is defined.
 - **Month-End Scheduler (`MonthEndReportScheduler`)** — `@Scheduled(cron = "0 5 * * * *")` runs hourly and closes the finished month's snapshot (`snapshot_closed = true`) when it is the 1st day of the new month in each user's configured `timeZone`.
 
+---
+
+## Security Headers, Consistent Error Shape & Swagger UI
+
+- **Security Headers (`SecurityConfig`)**: Every HTTP response enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin`.
+- **Consistent Error Shape (`GlobalExceptionHandler`)**: All 4xx/5xx responses return `{ timestamp, status, code, message, fieldErrors }` with zero Java stack traces or internal exception class names exposed.
+- **Swagger / OpenAPI (`OpenApiConfig`)**: Under the `local` Spring profile, `/swagger-ui.html` groups all 14 controllers with `@Tag` descriptions and documents the `cookieAuth` (`pathpilot_token` httpOnly cookie) scheme.
+- **Performance (`V12__performance_indexes.sql`)**: Composite indexes on `tasks`, `project_milestones`, `project_worklogs`, `ai_proposals`, and `record_history`, plus batched loading in `ProjectService.listProjects` and `GoalService.listGoals` to prevent N+1 queries.
+
+
 
 
 

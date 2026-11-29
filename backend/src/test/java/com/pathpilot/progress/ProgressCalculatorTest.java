@@ -115,4 +115,31 @@ class ProgressCalculatorTest {
         assertEquals(new ProgressCalculator.InactivePeriod(
                 LocalDate.of(2026, 11, 10), LocalDate.of(2026, 11, 10), 1), gaps.get(2));
     }
+
+    @Test
+    void edgeCases_codingRateZeroDaysAndMixedCaseStatuses() {
+        assertNull(ProgressCalculator.calculateCodingActivityRate(List.of(LocalDate.of(2026, 11, 1)), 0));
+        assertNull(ProgressCalculator.calculateCodingActivityRate(List.of(), -5));
+        // Duplicate dates only count once
+        assertEquals(10.0, ProgressCalculator.calculateCodingActivityRate(
+                List.of(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2)),
+                20
+        ));
+
+        // Null/lowercase/whitespace task statuses normalize safely without crashing
+        ProgressCalculator.TaskSummary summary = ProgressCalculator.summarizeTasks(
+                java.util.Arrays.asList(" completed ", null, "skipped", "rescheduled")
+        );
+        assertEquals(3, summary.plannedCount());
+        assertEquals(1, summary.completedCount());
+        assertEquals(1, summary.pendingCount());
+        assertEquals(1, summary.skippedCount());
+        assertEquals(1, summary.rescheduledCount());
+        assertEquals(33.3, summary.completionRate());
+
+        // Null or inverted inactive period ranges return empty list safely
+        assertEquals(List.of(), ProgressCalculator.findInactivePeriods(null, LocalDate.of(2026, 11, 5), List.of()));
+        assertEquals(List.of(), ProgressCalculator.findInactivePeriods(
+                LocalDate.of(2026, 11, 10), LocalDate.of(2026, 11, 1), List.of()));
+    }
 }

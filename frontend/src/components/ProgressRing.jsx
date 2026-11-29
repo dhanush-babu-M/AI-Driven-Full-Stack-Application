@@ -14,9 +14,16 @@ export default function ProgressRing({
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
 
+  const ariaSummary = `${label ? `${label}: ` : ''}${Math.round(clamped)} percent`;
+
   return (
     <div className="inline-flex flex-col items-center gap-2 relative">
-      <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+      <div
+        role="img"
+        aria-label={ariaSummary}
+        className="relative inline-flex items-center justify-center"
+        style={{ width: size, height: size }}
+      >
         <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
           <circle
             cx={size / 2}

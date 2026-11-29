@@ -6,6 +6,7 @@ import com.pathpilot.planner.dto.GoalDtos.GoalRequest;
 import com.pathpilot.planner.dto.GoalDtos.WeeklyReviewDto;
 import com.pathpilot.planner.dto.GoalDtos.WeeklyReviewRequest;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
+@Tag(name = "Weekly & Monthly Goals", description = "Weekly/monthly goal tracking, carry-forward, and weekly review notes")
 public class GoalController {
 
     private final GoalService goalService;

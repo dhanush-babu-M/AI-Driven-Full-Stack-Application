@@ -5,6 +5,7 @@ import com.pathpilot.report.dto.ReportDtos.MonthlyReportExportDto;
 import com.pathpilot.report.dto.ReportDtos.MonthlyReportResponse;
 import com.pathpilot.report.dto.ReportDtos.UpdateLearningTargetsRequest;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -21,6 +22,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/reports")
+@Tag(name = "Monthly Reports & Insights", description = "Reproducible monthly snapshots, AI/rule summary regeneration, JSON export, and per-technology learning targets")
 public class ReportController {
 
     private final ReportService reportService;

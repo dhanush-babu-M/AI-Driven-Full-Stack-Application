@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   fetchNotificationPreferences,
   fetchProfileSettings,
@@ -6,6 +6,7 @@ import {
   updateProfileSettings,
 } from '../api/client';
 import Card from '../components/Card';
+import ErrorBanner from '../components/ErrorBanner';
 import PageHeader from '../components/PageHeader';
 import Toast from '../components/Toast';
 import { useAuth } from '../context/AuthContext';
@@ -92,42 +93,45 @@ export default function SettingsPage() {
   const [linkedinUrl, setLinkedinUrl] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
 
+  const [loadError, setLoadError] = useState('');
   const [toast, setToast] = useState({ message: '', type: 'info' });
 
   const timeZoneOptions = useMemo(() => getTimeZoneOptions(timeZone), [timeZone]);
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      fetchNotificationPreferences().catch(() => null),
-      fetchProfileSettings().catch(() => null),
-    ])
-      .then(([prefs, profile]) => {
-        if (!active) return;
-        if (prefs) {
-          setBrowserEnabled(Boolean(prefs.browserEnabled));
-          setLeadMinutes(prefs.leadMinutes ?? 10);
-          setQuietHoursStart(prefs.quietHoursStart ? prefs.quietHoursStart.slice(0, 5) : '');
-          setQuietHoursEnd(prefs.quietHoursEnd ? prefs.quietHoursEnd.slice(0, 5) : '');
-        }
-        if (profile) {
-          setTimeZone(profile.timeZone || 'Asia/Kolkata');
-          setTargetRoles(profile.targetRoles || []);
-          setSkills(profile.skills || []);
-          setPortfolioUrl(profile.portfolioUrl || '');
-          setGithubInput(profile.githubUrl || profile.githubUsername || '');
-          setLeetcodeUrl(profile.leetcodeUrl || '');
-          setCodingbatUrl(profile.codingbatUrl || '');
-          setLinkedinUrl(profile.linkedinUrl || '');
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+  const loadSettings = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const [prefs, profile] = await Promise.all([
+        fetchNotificationPreferences(),
+        fetchProfileSettings(),
+      ]);
+      if (prefs) {
+        setBrowserEnabled(Boolean(prefs.browserEnabled));
+        setLeadMinutes(prefs.leadMinutes ?? 10);
+        setQuietHoursStart(prefs.quietHoursStart ? prefs.quietHoursStart.slice(0, 5) : '');
+        setQuietHoursEnd(prefs.quietHoursEnd ? prefs.quietHoursEnd.slice(0, 5) : '');
+      }
+      if (profile) {
+        setTimeZone(profile.timeZone || 'Asia/Kolkata');
+        setTargetRoles(profile.targetRoles || []);
+        setSkills(profile.skills || []);
+        setPortfolioUrl(profile.portfolioUrl || '');
+        setGithubInput(profile.githubUrl || profile.githubUsername || '');
+        setLeetcodeUrl(profile.leetcodeUrl || '');
+        setCodingbatUrl(profile.codingbatUrl || '');
+        setLinkedinUrl(profile.linkedinUrl || '');
+      }
+    } catch (err) {
+      setLoadError(err?.message || 'Unable to load settings.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
 
   const addRole = () => {
     const cleaned = roleInput.trim();
@@ -303,6 +307,8 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Settings" breadcrumb="Account & Preferences" />
+
+      <ErrorBanner message={loadError} onRetry={loadSettings} />
 
       {/* Profile, Skills, Roles & Links */}
       <form onSubmit={handleSaveProfile} className="space-y-6">

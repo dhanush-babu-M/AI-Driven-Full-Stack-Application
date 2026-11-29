@@ -15,11 +15,13 @@ public final class DailyLogDtos {
     }
 
     public record DailyLogRequest(
+            @Size(max = 5000, message = "Reflection note must be 5000 characters or fewer.")
             String reflectionNote
     ) {
     }
 
     public record RestDayRequest(
+            @Size(max = 500, message = "Rest day note must be 500 characters or fewer.")
             String note
     ) {
     }

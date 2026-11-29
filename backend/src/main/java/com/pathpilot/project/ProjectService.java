@@ -69,9 +69,31 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public List<ProjectSummaryDto> listProjects(Long userId) {
-        return projectRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByUpdatedAtUtcDescIdDesc(userId)
+        List<Project> projects = projectRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByUpdatedAtUtcDescIdDesc(userId);
+        if (projects.isEmpty()) {
+            return List.of();
+        }
+        // Batch-load milestones, worklogs, and media in 3 queries instead of 1 + 3N.
+        Map<Long, List<ProjectMilestone>> milestonesByProject = milestoneRepository
+                .findAllByUserIdAndDeletedAtUtcIsNull(userId)
                 .stream()
-                .map(project -> toSummaryDto(userId, project))
+                .collect(java.util.stream.Collectors.groupingBy(ProjectMilestone::getProjectId));
+        Map<Long, Long> worklogCountByProject = worklogRepository
+                .findAllByUserIdAndDeletedAtUtcIsNull(userId)
+                .stream()
+                .collect(java.util.stream.Collectors.groupingBy(ProjectWorklog::getProjectId, java.util.stream.Collectors.counting()));
+        Map<Long, Long> mediaCountByProject = mediaRepository
+                .findAllByUserId(userId)
+                .stream()
+                .collect(java.util.stream.Collectors.groupingBy(ProjectMedia::getProjectId, java.util.stream.Collectors.counting()));
+
+        return projects.stream()
+                .map(project -> toSummaryDto(
+                        project,
+                        milestonesByProject.getOrDefault(project.getId(), List.of()),
+                        worklogCountByProject.getOrDefault(project.getId(), 0L).intValue(),
+                        mediaCountByProject.getOrDefault(project.getId(), 0L).intValue()
+                ))
                 .toList();
     }
 

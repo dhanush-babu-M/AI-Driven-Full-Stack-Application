@@ -14,6 +14,7 @@ import {
 import Card from '../components/Card';
 import CategoryChip from '../components/CategoryChip';
 import EmptyState from '../components/EmptyState';
+import ErrorBanner from '../components/ErrorBanner';
 import PageHeader from '../components/PageHeader';
 import ProgressBar from '../components/ProgressBar';
 import SourceTag from '../components/SourceTag';
@@ -59,6 +60,7 @@ export default function WeeklyPlannerPage() {
   const [unfinishedEarlier, setUnfinishedEarlier] = useState([]);
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [toast, setToast] = useState({ message: '', type: 'info' });
 
   // Opening Question
@@ -85,6 +87,7 @@ export default function WeeklyPlannerPage() {
 
   const loadWeekData = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const prevMonday = format(addDays(parseISO(weekStart), -7), 'yyyy-MM-dd');
       const [weeklyData, goalsData, reviewData, prevReviewData, unfinishedData] =
@@ -107,7 +110,9 @@ export default function WeeklyPlannerPage() {
       setSelectedCarryIds([]);
       setReviewEditable(!isPastWeek);
     } catch (err) {
-      setToast({ message: err?.message || 'Unable to load weekly planner.', type: 'error' });
+      const msg = err?.message || 'Unable to load weekly planner.';
+      setLoadError(msg);
+      setToast({ message: msg, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -278,6 +283,8 @@ export default function WeeklyPlannerPage() {
           </div>
         }
       />
+
+      <ErrorBanner message={loadError} onRetry={loadWeekData} />
 
       {/* OPENING QUESTION */}
       {(showOpeningQuestion || (!loading && plannedCount === 0 && !primaryGoal)) && (

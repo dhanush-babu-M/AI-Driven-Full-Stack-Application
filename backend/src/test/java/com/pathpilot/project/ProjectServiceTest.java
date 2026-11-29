@@ -319,4 +319,39 @@ class ProjectServiceTest {
         ));
         assertEquals("MAX_SCREENSHOTS_EXCEEDED", maxLimit.getCode());
     }
+
+    @Test
+    void listProjects_batchesMilestonesWorklogsAndMediaWithoutNPlusOne() {
+        when(milestoneRepository.findAllByUserIdAndDeletedAtUtcIsNull(1L))
+                .thenAnswer(inv -> milestones.values().stream()
+                        .filter(m -> Long.valueOf(1L).equals(m.getUserId()) && m.getDeletedAtUtc() == null)
+                        .toList());
+        when(worklogRepository.findAllByUserIdAndDeletedAtUtcIsNull(1L))
+                .thenAnswer(inv -> worklogs.values().stream()
+                        .filter(w -> Long.valueOf(1L).equals(w.getUserId()) && w.getDeletedAtUtc() == null)
+                        .toList());
+        when(mediaRepository.findAllByUserId(1L))
+                .thenAnswer(inv -> mediaMap.values().stream()
+                        .filter(m -> Long.valueOf(1L).equals(m.getUserId()))
+                        .toList());
+
+        Long p1 = projectService.createProject(1L, new ProjectRequest(
+                "App 1", "code", null, List.of("Java"), null, null, "CURRENT", null, null
+        )).project().id();
+        Long p2 = projectService.createProject(1L, new ProjectRequest(
+                "App 2", "code", null, List.of("React"), null, null, "PLANNED", null, null
+        )).project().id();
+
+        projectService.createMilestone(1L, p1,
+                new ProjectMilestoneRequest("M1", LocalDate.of(2026, 11, 10), null, "COMPLETED", 1, null));
+        projectService.createMilestone(1L, p1,
+                new ProjectMilestoneRequest("M2", LocalDate.of(2026, 11, 12), null, "PLANNED", 2, null));
+
+        var list = projectService.listProjects(1L);
+        assertEquals(2, list.size());
+        var first = list.stream().filter(p -> p.id().equals(p1)).findFirst().orElseThrow();
+        var second = list.stream().filter(p -> p.id().equals(p2)).findFirst().orElseThrow();
+        assertEquals(50.0, first.progress());
+        assertNull(second.progress());
+    }
 }

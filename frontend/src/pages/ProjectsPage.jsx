@@ -9,6 +9,7 @@ import {
 } from '../api/client';
 import Card from '../components/Card';
 import EmptyState from '../components/EmptyState';
+import ErrorBanner from '../components/ErrorBanner';
 import PageHeader from '../components/PageHeader';
 import ProfileQuickLinkPills from '../components/ProfileQuickLinkPills';
 import Toast from '../components/Toast';
@@ -29,6 +30,7 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState([]);
   const [profileLinks, setProfileLinks] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
@@ -47,6 +49,7 @@ export default function ProjectsPage() {
   }, []);
 
   const loadProjectsAndLinks = useCallback(async () => {
+    setLoadError('');
     try {
       const [projList, links] = await Promise.all([
         fetchProjects(),
@@ -55,7 +58,9 @@ export default function ProjectsPage() {
       setProjects(projList || []);
       if (links) setProfileLinks(links);
     } catch (err) {
-      showToast(err?.message || 'Unable to load projects.', 'error');
+      const msg = err?.message || 'Unable to load projects.';
+      setLoadError(msg);
+      showToast(msg, 'error');
     } finally {
       setLoading(false);
     }
@@ -158,6 +163,7 @@ export default function ProjectsPage() {
       />
 
       {/* Prominent Three Profile Link Pill Buttons */}
+      <ErrorBanner message={loadError} onRetry={loadProjectsAndLinks} />
       <Card className="!p-4 sm:!p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>

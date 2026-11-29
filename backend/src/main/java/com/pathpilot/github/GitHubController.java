@@ -6,6 +6,7 @@ import com.pathpilot.github.dto.GitHubDtos.GitHubRepoDto;
 import com.pathpilot.github.dto.GitHubDtos.GitHubStatusResponse;
 import com.pathpilot.github.dto.GitHubDtos.GitHubSyncResponse;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/github")
+@Tag(name = "GitHub Sync", description = "Official GitHub REST API connection, ETag-based sync, public repos, and imported events")
 public class GitHubController {
 
     private final GitHubService gitHubService;

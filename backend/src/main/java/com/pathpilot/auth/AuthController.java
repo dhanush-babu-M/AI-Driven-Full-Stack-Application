@@ -5,6 +5,7 @@ import com.pathpilot.auth.dto.RegisterRequest;
 import com.pathpilot.auth.dto.UserDto;
 import com.pathpilot.config.AppProperties;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
+@Tag(name = "Authentication", description = "BCrypt registration, rate-limited login, httpOnly JWT cookie logout, and current user lookup")
 public class AuthController {
 
     private final AuthService authService;

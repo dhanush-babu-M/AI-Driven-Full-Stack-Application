@@ -10,14 +10,14 @@
 
   --color-ink: #0B1220;
   --color-text: #334155;
-  --color-text-muted: #64748B;
+  --color-text-muted: #475569;
 
   --color-bg: #F4F7FB;
   --color-surface: #FFFFFF;
   --color-border: #E2E8F0;
 
-  /* Semantic status colours */
-  --color-completed: #0D9488;
+  /* Semantic status colours (WCAG AA >= 4.5:1 on white & soft tints) */
+  --color-completed: #0F766E;
   --color-completed-soft: #F0FDFA;
   --color-pending: #F59E0B;
   --color-pending-soft: #FFFBEB;

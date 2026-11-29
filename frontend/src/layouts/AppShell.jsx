@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Toast from '../components/Toast';
@@ -14,8 +14,22 @@ export default function AppShell() {
   const [inboxOpen, setInboxOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
   const [aiToast, setAiToast] = useState({ message: '', type: 'info' });
+  const [isOffline, setIsOffline] = useState(
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const goOffline = () => setIsOffline(true);
+    const goOnline = () => setIsOffline(false);
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    return () => {
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+    };
+  }, []);
 
   const {
     pendingProposals,
@@ -48,6 +62,13 @@ export default function AppShell() {
 
   return (
     <div className="min-h-screen flex bg-canvas text-body print:block print:bg-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 rounded-pill bg-primary px-4 py-2 text-xs font-semibold text-white shadow-card"
+      >
+        Skip to main content
+      </a>
+
       <Sidebar
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -68,7 +89,16 @@ export default function AppShell() {
           }}
           onOpenAiAgent={() => setAgentOpen(true)}
         />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto print:p-0 print:max-w-none">
+        {isOffline && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="print:hidden border-b border-pending/30 bg-pending-soft px-4 sm:px-6 lg:px-8 py-2 text-xs font-medium text-amber-900"
+          >
+            You appear to be offline. Changes will not save until your connection is restored.
+          </div>
+        )}
+        <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto print:p-0 print:max-w-none">
           <Outlet />
         </main>
       </div>

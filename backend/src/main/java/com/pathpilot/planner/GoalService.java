@@ -62,12 +62,36 @@ public class GoalService {
         String normalizedScope = parseScope(scope);
         LocalDate normalizedStart = normalizePeriodStart(userId, normalizedScope, periodStart);
 
-        return goalRepository
+        List<Goal> goals = goalRepository
                 .findAllByUserIdAndPeriodTypeAndStartDateAndDeletedAtUtcIsNullOrderByIdAsc(
                         userId, normalizedScope, normalizedStart
-                )
+                );
+        if (goals.isEmpty()) {
+            return List.of();
+        }
+
+        // Batch-load linked tasks and period aggregates once to avoid N+1 per goal.
+        List<Long> goalIds = goals.stream().map(Goal::getId).toList();
+        Map<Long, List<Task>> tasksByGoalId = taskRepository
+                .findAllByUserIdAndGoalIdInAndDeletedAtUtcIsNull(userId, goalIds)
                 .stream()
-                .map(g -> toDto(userId, g))
+                .filter(t -> t.getGoalId() != null)
+                .collect(java.util.stream.Collectors.groupingBy(Task::getGoalId));
+
+        LocalDate periodEnd = computePeriodEnd(normalizedScope, normalizedStart);
+        List<CodingActivity> periodCoding = codingActivityRepository
+                .findAllByUserIdAndActivityDateBetweenOrderByActivityDateDesc(userId, normalizedStart, periodEnd);
+        int periodApplicationsCount = jobApplicationRepository
+                .findAllByUserIdAndDeletedAtUtcIsNullAndAppliedDateBetween(userId, normalizedStart, periodEnd)
+                .size();
+        List<ProjectMilestone> periodMilestones = projectMilestoneRepository
+                .findAllByUserIdAndDeletedAtUtcIsNullAndDueDateBetweenOrderByDueDateAscIdAsc(
+                        userId, normalizedStart, periodEnd
+                );
+
+        return goals.stream()
+                .map(g -> toDtoBatch(g, tasksByGoalId.getOrDefault(g.getId(), List.of()),
+                        periodCoding, periodApplicationsCount, periodMilestones))
                 .toList();
     }
 
@@ -207,10 +231,59 @@ public class GoalService {
         );
     }
 
-    private GoalDto toDto(Long userId, Goal goal) {
+    private GoalDto toDtoBatch(
+            Goal goal,
+            List<Task> linkedTasks,
+            List<CodingActivity> periodCoding,
+            int periodApplicationsCount,
+            List<ProjectMilestone> periodMilestones
+    ) {
         GoalCategory category = parseCategorySafe(goal.getCategory());
-        DoneCountResult computed = computeDoneCount(userId, goal, category);
+        DoneCountResult computed = computeDoneCountFromBatch(
+                goal, category, linkedTasks, periodCoding, periodApplicationsCount, periodMilestones
+        );
+        return buildGoalDto(goal, category, computed);
+    }
 
+    private DoneCountResult computeDoneCountFromBatch(
+            Goal goal,
+            GoalCategory category,
+            List<Task> linkedTasks,
+            List<CodingActivity> periodCoding,
+            int periodApplicationsCount,
+            List<ProjectMilestone> periodMilestones
+    ) {
+        if (!linkedTasks.isEmpty()) {
+            int completed = (int) linkedTasks.stream()
+                    .filter(t -> "COMPLETED".equalsIgnoreCase(t.getStatus()))
+                    .count();
+            return new DoneCountResult(completed, "CALCULATED", "Calculated from linked tasks");
+        }
+        switch (category) {
+            case CODING_PROBLEMS -> {
+                if (!periodCoding.isEmpty()) {
+                    int solved = periodCoding.stream().mapToInt(CodingActivity::getProblemsSolved).sum();
+                    return new DoneCountResult(solved, "CALCULATED", "Calculated from coding activity entries");
+                }
+            }
+            case JOB_APPLICATIONS -> {
+                return new DoneCountResult(periodApplicationsCount, "CALCULATED", "Calculated from job applications in period");
+            }
+            case PROJECTS -> {
+                if (!periodMilestones.isEmpty()) {
+                    int done = (int) periodMilestones.stream()
+                            .filter(m -> "COMPLETED".equalsIgnoreCase(m.getStatus()))
+                            .count();
+                    return new DoneCountResult(done, "CALCULATED", "Calculated from completed milestones in period");
+                }
+            }
+            default -> {
+            }
+        }
+        return new DoneCountResult(goal.getDoneCount(), "MANUAL", "Tracked manually");
+    }
+
+    private GoalDto buildGoalDto(Goal goal, GoalCategory category, DoneCountResult computed) {
         return new GoalDto(
                 goal.getId(),
                 goal.getTitle(),
@@ -228,6 +301,12 @@ public class GoalService {
                 goal.getStatus(),
                 goal.getCarriedFromGoalId()
         );
+    }
+
+    private GoalDto toDto(Long userId, Goal goal) {
+        GoalCategory category = parseCategorySafe(goal.getCategory());
+        DoneCountResult computed = computeDoneCount(userId, goal, category);
+        return buildGoalDto(goal, category, computed);
     }
 
     private DoneCountResult computeDoneCount(Long userId, Goal goal, GoalCategory category) {

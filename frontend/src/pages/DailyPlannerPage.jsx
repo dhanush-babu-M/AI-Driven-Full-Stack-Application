@@ -20,6 +20,7 @@ import {
 import Card from '../components/Card';
 import CategoryChip from '../components/CategoryChip';
 import EmptyState from '../components/EmptyState';
+import ErrorBanner from '../components/ErrorBanner';
 import Modal from '../components/Modal';
 import PageHeader from '../components/PageHeader';
 import SourceTag from '../components/SourceTag';
@@ -495,11 +496,7 @@ export default function DailyPlannerPage() {
         }
       />
 
-      {error && (
-        <div role="alert" className="rounded-card border border-skipped/30 bg-skipped-soft p-4 text-sm text-skipped">
-          {error}
-        </div>
-      )}
+      {error && <ErrorBanner message={error} onRetry={loadDayData} />}
 
       {/* MONTH CALENDAR STRIP */}
       <Card padding="p-4">

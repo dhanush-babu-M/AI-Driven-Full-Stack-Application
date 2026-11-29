@@ -13,6 +13,7 @@ import com.pathpilot.project.dto.ProjectDtos.ProjectWorklogDto;
 import com.pathpilot.project.dto.ProjectDtos.ProjectWorklogRequest;
 import com.pathpilot.project.dto.ProjectDtos.VideoLinkRequest;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -37,6 +38,7 @@ import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/api/projects")
+@Tag(name = "Projects, Milestones & Media", description = "Projects CRUD, milestone progress, work logs, and validated screenshot/video media")
 public class ProjectController {
 
     private final ProjectService projectService;

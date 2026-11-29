@@ -212,6 +212,8 @@ public class CodingService {
 
     @Transactional(readOnly = true)
     public List<RecordHistoryDto> getHistory(Long userId, Long id) {
+        codingActivityRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CODING_NOT_FOUND", "Coding practice entry not found."));
         // Allow viewing history even after soft delete, strictly scoped by userId.
         List<RecordHistory> entries = recordHistoryRepository
                 .findAllByUserIdAndEntityTypeAndEntityIdOrderByCreatedAtUtcDescIdDesc(userId, ENTITY_TYPE, id);

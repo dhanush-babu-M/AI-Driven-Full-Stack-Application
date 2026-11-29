@@ -124,7 +124,11 @@ export default function ActivitySummarySection({ summary, loading }) {
                   No practice entries in this date range to plot yet.
                 </div>
               ) : (
-                <div className="h-52 w-full">
+                <div
+                  role="img"
+                  aria-label={`Problems logged bar chart: ${summary?.totalSolved ?? 0} solved, ${summary?.totalAttempted ?? 0} attempted, ${summary?.totalPracticed ?? 0} practiced.`}
+                  className="h-52 w-full"
+                >
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartSeries} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />

@@ -5,6 +5,7 @@ import com.pathpilot.user.dto.ProfileDtos.ProfileLinksResponse;
 import com.pathpilot.user.dto.ProfileDtos.ProfileSettingsResponse;
 import com.pathpilot.user.dto.ProfileDtos.UpdateProfileLinksRequest;
 import com.pathpilot.user.dto.ProfileDtos.UpdateProfileSettingsRequest;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/profile")
+@Tag(name = "User Profile & Links", description = "Time zone, target roles, skill levels, and HTTPS external profile links")
 public class ProfileController {
 
     private final ProfileService profileService;

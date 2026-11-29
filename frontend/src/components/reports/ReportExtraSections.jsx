@@ -193,7 +193,11 @@ export default function ReportExtraSections({ report }) {
               </p>
             </div>
           ) : (
-            <div className="mt-4 h-52 w-full">
+            <div
+              role="img"
+              aria-label={`GitHub weekly commits bar chart: ${githubActivity.totalCommits} commits across ${githubActivity.totalEvents} imported events.`}
+              className="mt-4 h-52 w-full"
+            >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={githubActivity.weeklyCommits || []}

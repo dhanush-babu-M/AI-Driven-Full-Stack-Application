@@ -4,6 +4,7 @@ import com.pathpilot.planner.dto.ReminderDtos.NotificationPreferencesDto;
 import com.pathpilot.planner.dto.ReminderDtos.NotificationPreferencesRequest;
 import com.pathpilot.planner.dto.ReminderDtos.UpcomingReminderDto;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@Tag(name = "Reminders & Notifications", description = "Notification preferences, quiet hours, and upcoming task/follow-up reminders")
 public class ReminderController {
 
     private final ReminderService reminderService;

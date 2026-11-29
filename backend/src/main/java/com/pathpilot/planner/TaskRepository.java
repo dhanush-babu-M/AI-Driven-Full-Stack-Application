@@ -33,6 +33,8 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     List<Task> findAllByUserIdAndGoalIdAndDeletedAtUtcIsNull(Long userId, Long goalId);
 
+    List<Task> findAllByUserIdAndGoalIdInAndDeletedAtUtcIsNull(Long userId, Collection<Long> goalIds);
+
     List<Task> findAllByUserIdAndReminderEnabledTrueAndStatusInAndDeletedAtUtcIsNullOrderByReminderAtUtcAsc(
             Long userId,
             Collection<String> statuses

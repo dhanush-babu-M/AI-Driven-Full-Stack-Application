@@ -82,8 +82,9 @@
 - [ ] **Phase 7 (AI Layer) Test Gate**: Run `mvn test` and `npm run build`, test recommendation/JD analysis/monthly summary/agent with & without `LLM_API_KEY`, verify Approval Inbox creates real tasks only after approval, and review interview explanation of `"how the AI workflow works"`
 
 ## Phase 9: Settings, Testing, Security Audit & Polish
-- [ ] `/app/settings` page (profile, time zone, connected accounts, notification preferences)
-- [ ] JUnit 5 + Mockito unit/slice tests (especially `ProgressCalculator`, auth/user isolation, proposal approval)
-- [ ] Postman collection and Swagger UI verification across all endpoints
-- [ ] Security audit (no leaked keys, `user_id` isolation on every query, rate limits, CORS, validation)
-- [ ] Responsive & accessibility check across desktop, tablet, and mobile
+- [x] `/app/settings` page (profile, time zone, connected accounts, notification preferences) (2026-11-27)
+- [x] Security audit & hardening (`SecurityConfig` `nosniff`/`DENY`/`Referrer-Policy` headers, `@Valid` on DailyLog/Reminder requests, `GlobalExceptionHandler` full 4xx/5xx coverage with zero stack traces, Git secret scan, and `TwoUserIsolationTest` across all 7 modules) (2026-11-29)
+- [x] Backend JaCoCo coverage (`jacoco-maven-plugin`) + expanded unit/controller tests (`ProgressCalculatorTest`, `DailyLogServiceTest`, `JwtServiceTest`, `GlobalExceptionHandlerTest`, `ProjectServiceTest`, `TwoUserIsolationTest`) + Frontend Vitest & React Testing Library tests (`SidebarPlannerDropdown`, `PracticeFormModal`, `ActivityChartAndRing`) (2026-11-29)
+- [x] Performance & Cleanup (`V12__performance_indexes.sql`, batched queries fixing N+1 in `ProjectService` & `GoalService`, `React.lazy` code splitting in `App.jsx`, removed dead placeholder pages, Swagger `@Tag` + `cookieAuth` config, updated `docs/erd.md` & `docs/api.md`) (2026-11-29)
+- [x] Accessibility, Error Handling & Responsive Polish (WCAG AA 4.5:1 `--color-text-muted` & `--color-completed` contrast tokens, skip-to-content link, `role="img"` / `aria-label` on rings & charts, global offline notice banner, and `<ErrorBanner>` with Retry across pages) (2026-11-29)
+- [ ] **Phase 9A Test Gate**: Verify all backend + frontend test suites, JaCoCo coverage report, production code-split build, and Lighthouse accessibility check against running app

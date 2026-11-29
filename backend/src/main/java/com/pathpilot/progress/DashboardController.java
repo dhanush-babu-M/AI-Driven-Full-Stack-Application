@@ -4,6 +4,7 @@ import com.pathpilot.progress.dto.DashboardResponse;
 import com.pathpilot.progress.dto.PeriodProgressDtos.MonthlyProgressResponse;
 import com.pathpilot.progress.dto.PeriodProgressDtos.WeeklyProgressResponse;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/progress")
+@Tag(name = "Progress & Dashboard", description = "Deterministic ProgressCalculator metrics for Dashboard, Weekly, and Monthly views")
 public class DashboardController {
 
     private final DashboardService dashboardService;

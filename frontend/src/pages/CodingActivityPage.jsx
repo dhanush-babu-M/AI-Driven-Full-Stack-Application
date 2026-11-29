@@ -23,6 +23,7 @@ import {
   syncGitHub,
   updateCodingActivity,
 } from '../api/client';
+import ErrorBanner from '../components/ErrorBanner';
 import Modal from '../components/Modal';
 import PageHeader from '../components/PageHeader';
 import SourceTag from '../components/SourceTag';
@@ -87,6 +88,7 @@ export default function CodingActivityPage() {
   const [historyRows, setHistoryRows] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
 
+  const [loadError, setLoadError] = useState('');
   const [toast, setToast] = useState({ message: '', type: 'info' });
 
   const loadHeatmap = useCallback(async () => {
@@ -98,8 +100,11 @@ export default function CodingActivityPage() {
         source: heatmapSource,
       });
       setHeatmap(data);
+      setLoadError('');
     } catch (err) {
-      setToast({ message: err?.message || 'Unable to load heatmap.', type: 'error' });
+      const msg = err?.message || 'Unable to load heatmap.';
+      setLoadError(msg);
+      setToast({ message: msg, type: 'error' });
     } finally {
       setHeatmapLoading(false);
     }
@@ -372,6 +377,16 @@ export default function CodingActivityPage() {
       <p className="-mt-4 text-sm text-muted">
         Track your coding practice, contributions and profile links.
       </p>
+
+      <ErrorBanner
+        message={loadError}
+        onRetry={() => {
+          loadHeatmap();
+          loadSummary();
+          loadPractices();
+          loadProfilesAndRepos();
+        }}
+      />
 
       {/* Section 1 (Heatmap) + Section 2 (External Profiles) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">

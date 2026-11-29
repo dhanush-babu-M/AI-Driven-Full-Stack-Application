@@ -9,6 +9,7 @@ import com.pathpilot.job.dto.JobDtos.JobPageResponse;
 import com.pathpilot.job.dto.JobDtos.JobStatsDto;
 import com.pathpilot.job.dto.JobDtos.JobStatusChangeRequest;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -29,6 +30,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/jobs")
+@Tag(name = "Job Applications & Follow-ups", description = "Manual job applications, status history timeline, prep checklists, and follow-up reminders")
 public class JobController {
 
     private final JobService jobService;

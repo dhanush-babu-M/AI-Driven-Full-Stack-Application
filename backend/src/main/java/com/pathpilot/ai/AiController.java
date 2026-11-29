@@ -10,6 +10,7 @@ import com.pathpilot.ai.dto.AiDtos.JdAnalysisRequest;
 import com.pathpilot.ai.dto.AiDtos.JdAnalysisResponse;
 import com.pathpilot.ai.dto.AiDtos.MonthlySummaryResponse;
 import com.pathpilot.security.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/ai")
+@Tag(name = "AI Assistant & Proposals", description = "Rate-limited, grounded AI recommendations, JD analysis, monthly summaries, bounded agent, and Approval Inbox")
 public class AiController {
 
     private final DailyRecommendationService recommendationService;

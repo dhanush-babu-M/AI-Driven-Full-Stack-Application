@@ -22,6 +22,7 @@ import {
 import Card from '../components/Card';
 import CategoryChip from '../components/CategoryChip';
 import EmptyState from '../components/EmptyState';
+import ErrorBanner from '../components/ErrorBanner';
 import Modal from '../components/Modal';
 import PageHeader from '../components/PageHeader';
 import ProgressBar from '../components/ProgressBar';
@@ -72,6 +73,7 @@ export default function MonthlyPlannerPage() {
   const [prevGoals, setPrevGoals] = useState([]);
   const [prevMonthly, setPrevMonthly] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [toast, setToast] = useState({ message: '', type: 'info' });
   const [aiSummary, setAiSummary] = useState(null);
   const [aiSummaryLoading, setAiSummaryLoading] = useState(false);
@@ -101,6 +103,7 @@ export default function MonthlyPlannerPage() {
 
   const loadMonthData = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const prevMonth = format(subMonths(parseISO(monthStartIso), 1), 'yyyy-MM');
       const prevMonthStart = `${prevMonth}-01`;
@@ -118,7 +121,9 @@ export default function MonthlyPlannerPage() {
       setPrevGoals(prevGData || []);
       setSelectedCarryGoalIds([]);
     } catch (err) {
-      setToast({ message: err?.message || 'Unable to load monthly planner.', type: 'error' });
+      const msg = err?.message || 'Unable to load monthly planner.';
+      setLoadError(msg);
+      setToast({ message: msg, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -304,6 +309,8 @@ export default function MonthlyPlannerPage() {
           </div>
         }
       />
+
+      <ErrorBanner message={loadError} onRetry={loadMonthData} />
 
       {/* OPENING QUESTION */}
       {(showOpeningQuestion || (!loading && goals.length === 0 && (monthly?.plannedCount || 0) === 0)) && (
