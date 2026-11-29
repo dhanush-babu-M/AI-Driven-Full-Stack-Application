@@ -21,6 +21,8 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             LocalDate endDate
     );
 
+    List<Task> findAllByUserIdAndDeletedAtUtcIsNull(Long userId);
+
     Optional<Task> findByIdAndUserIdAndDeletedAtUtcIsNull(Long id, Long userId);
 
     List<Task> findAllByUserIdAndTaskDateBeforeAndStatusInAndDeletedAtUtcIsNullOrderByTaskDateDescPriorityAscIdAsc(

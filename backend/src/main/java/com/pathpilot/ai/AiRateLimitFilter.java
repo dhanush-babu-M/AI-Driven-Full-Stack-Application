@@ -41,7 +41,14 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        if (path == null || !path.startsWith("/api/ai/")) {
+        if (path == null) {
+            return true;
+        }
+        if (path.startsWith("/api/reports/") && path.endsWith("/regenerate")
+                && "POST".equalsIgnoreCase(request.getMethod())) {
+            return false;
+        }
+        if (!path.startsWith("/api/ai/")) {
             return true;
         }
         // Only rate-limit generation/agent endpoints; allow reading/reviewing proposals freely.

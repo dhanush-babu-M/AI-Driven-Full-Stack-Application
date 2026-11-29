@@ -14,5 +14,7 @@ public interface GoalRepository extends JpaRepository<Goal, Long> {
             LocalDate startDate
     );
 
+    List<Goal> findAllByUserIdAndPeriodTypeAndDeletedAtUtcIsNull(Long userId, String periodType);
+
     Optional<Goal> findByIdAndUserIdAndDeletedAtUtcIsNull(Long id, Long userId);
 }

@@ -52,6 +52,18 @@ public class MonthlyReport {
     @Column(name = "ai_summary_generated_at_utc")
     private Instant aiSummaryGeneratedAtUtc;
 
+    @Column(name = "snapshot_json", columnDefinition = "LONGTEXT")
+    private String snapshotJson;
+
+    @Column(name = "source_hash", length = 64)
+    private String sourceHash;
+
+    @Column(name = "last_recomputed_at_utc")
+    private Instant lastRecomputedAtUtc;
+
+    @Column(name = "snapshot_closed", nullable = false)
+    private boolean snapshotClosed = false;
+
     @Column(name = "data_source", nullable = false, length = 20)
     private String dataSource = "CALCULATED";
 
@@ -89,6 +101,14 @@ public class MonthlyReport {
     public void setAiSummaryJson(String aiSummaryJson) { this.aiSummaryJson = aiSummaryJson; }
     public Instant getAiSummaryGeneratedAtUtc() { return aiSummaryGeneratedAtUtc; }
     public void setAiSummaryGeneratedAtUtc(Instant aiSummaryGeneratedAtUtc) { this.aiSummaryGeneratedAtUtc = aiSummaryGeneratedAtUtc; }
+    public String getSnapshotJson() { return snapshotJson; }
+    public void setSnapshotJson(String snapshotJson) { this.snapshotJson = snapshotJson; }
+    public String getSourceHash() { return sourceHash; }
+    public void setSourceHash(String sourceHash) { this.sourceHash = sourceHash; }
+    public Instant getLastRecomputedAtUtc() { return lastRecomputedAtUtc; }
+    public void setLastRecomputedAtUtc(Instant lastRecomputedAtUtc) { this.lastRecomputedAtUtc = lastRecomputedAtUtc; }
+    public boolean isSnapshotClosed() { return snapshotClosed; }
+    public void setSnapshotClosed(boolean snapshotClosed) { this.snapshotClosed = snapshotClosed; }
     public String getDataSource() { return dataSource; }
     public void setDataSource(String dataSource) { this.dataSource = dataSource; }
     public Instant getGeneratedAtUtc() { return generatedAtUtc; }

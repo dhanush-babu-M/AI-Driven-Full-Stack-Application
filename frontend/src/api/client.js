@@ -587,4 +587,26 @@ export function sendAgentMessage(message) {
   });
 }
 
+// Monthly Reports & Insights
+export function fetchMonthlyReport(yearMonth) {
+  return apiFetch(`/api/reports/${encodeURIComponent(yearMonth)}`);
+}
+
+export function regenerateMonthlyReport(yearMonth) {
+  return apiFetch(`/api/reports/${encodeURIComponent(yearMonth)}/regenerate`, {
+    method: 'POST',
+  });
+}
+
+export function exportMonthlyReport(yearMonth) {
+  return apiFetch(`/api/reports/${encodeURIComponent(yearMonth)}/export`);
+}
+
+export function updateLearningTargets(targets) {
+  return apiFetch('/api/reports/learning-targets', {
+    method: 'PUT',
+    body: JSON.stringify({ targets }),
+  });
+}
+
 export { API_BASE_URL };

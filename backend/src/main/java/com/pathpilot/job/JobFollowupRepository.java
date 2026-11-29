@@ -32,5 +32,11 @@ public interface JobFollowupRepository extends JpaRepository<JobFollowup, Long> 
             Instant toUtc
     );
 
+    List<JobFollowup> findAllByUserIdAndDeletedAtUtcIsNullAndDueDateBetweenOrderByDueDateAscIdAsc(
+            Long userId,
+            LocalDate startDate,
+            LocalDate endDate
+    );
+
     Optional<JobFollowup> findByIdAndUserIdAndDeletedAtUtcIsNull(Long id, Long userId);
 }

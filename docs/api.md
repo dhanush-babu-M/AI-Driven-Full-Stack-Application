@@ -220,6 +220,22 @@ See [docs/ai.md](docs/ai.md) for the swappable `LlmClient` design, privacy rules
 - `POST /api/ai/proposals/{id}/reject` — Marks an owned `PENDING` proposal `REJECTED`.
 - `POST /api/ai/agent` — Runs the bounded tool-calling loop (`MAX_TOOL_CALLS = 4`) across `getRecordedActivity`, `calculateProgress`, `findOverdueTasks`, `analyzeJobDescription`, and `proposeTask` (proposal-only). Forbids passing `userId`/`user_id` in tool args (`403 FORBIDDEN_TOOL_ARGUMENT`).
 
+---
+
+## Monthly Reports & Insights (All Require Auth & Filter by `CurrentUser.id()`)
+
+Every report is reproducible from raw records (`ProgressCalculator` + repositories) and cached in `monthly_reports` (`V11` adds `snapshot_json`, `source_hash`, `last_recomputed_at_utc`, `snapshot_closed`) plus per-technology `learning_targets_json` on `user_profiles`.
+
+- `GET /api/reports/{yyyy-MM}` — Loads the cached monthly snapshot if `source_hash` matches raw records (never mutating closed month data or `lastRecomputedAtUtc`), or recomputes from raw records when missing or when any underlying daily record was added/edited/deleted (setting `updatedJustNow: true` when recomputed over an existing snapshot). Includes:
+  - Row 1 stat cards (`learningHours`, `codingAttemptedTotal`/`codingSolvedCount` split, `milestonesCompletedInMonth`, `jobApplicationsSubmitted`) with previous-month change chips (`null` when the previous month has no data).
+  - Row 2: Learning Progress per technology (`percent` computed **only** when `targetHours` is set), Coding Practice manual donut (`LeetCode`, `CodingBat`, `Others`), Projects Progress (`ProgressCalculator.calculateProjectProgress`, `null` when 0 milestones), and Technologies Learned chips (`learning_records` + `COMPLETED` tasks only).
+  - Row 3 & Extra sections: AI Summary (with calculated fallback bullet points if AI is unavailable), Monthly Goals + honest `goalsNotCompleted`, Learning Days + mini calendar, Tasks Planned vs Completed (`ProgressCalculator`), GitHub commits per week (`IMPORTED`), Follow-ups & Interviews (`MANUAL`), Suggested Next-Month Priorities (`RULE` + optional `AI`), and Formulas Footnote.
+- `POST /api/reports/{yyyy-MM}/regenerate` — Rate-limited per user (`AiRateLimitFilter`). Re-runs `MonthlySummaryService` (`refresh=true`) with `MonthlySummaryGrounder` + `RULE` fallback and refreshes the stored report snapshot.
+- `GET /api/reports/{yyyy-MM}/export` — Returns a downloadable JSON snapshot (`Content-Disposition: attachment; filename="pathpilot-monthly-report-{yyyy-MM}.json"`) containing `exportedBy`, `exportedAtUtc`, `sourceLegend`, and the full reproducible `report`.
+- `PUT /api/reports/learning-targets` — Saves per-technology monthly target hours (`[{ topic, targetHours }]`) on `user_profiles.learning_targets_json` so Learning Progress bars only show `%` when a target is defined.
+- **Month-End Scheduler (`MonthEndReportScheduler`)** — `@Scheduled(cron = "0 5 * * * *")` runs hourly and closes the finished month's snapshot (`snapshot_closed = true`) when it is the 1st day of the new month in each user's configured `timeZone`.
+
+
 
 
 

@@ -214,13 +214,13 @@ export default function Sidebar({ open, onClose, onLogoutClick }) {
   return (
     <>
       {/* Desktop persistent sidebar (>= 1024px) */}
-      <aside className="hidden lg:block lg:w-[260px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
+      <aside className="hidden lg:block lg:w-[260px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen print:hidden">
         {content}
       </aside>
 
       {/* Mobile / Tablet slide-in drawer (< 1024px) */}
       <div
-        className={`fixed inset-0 z-40 lg:hidden transition-opacity duration-base ${
+        className={`fixed inset-0 z-40 lg:hidden print:hidden transition-opacity duration-base ${
           open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >

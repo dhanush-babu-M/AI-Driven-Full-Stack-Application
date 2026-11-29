@@ -57,7 +57,7 @@ export default function TopBar({
   const initials = getInitials(user?.fullName);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 sm:gap-4 border-b border-border bg-surface/95 backdrop-blur px-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 sm:gap-4 border-b border-border bg-surface/95 backdrop-blur px-3 sm:px-6 lg:px-8 print:hidden">
       {/* Left: Mobile drawer toggle + Search field */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <button

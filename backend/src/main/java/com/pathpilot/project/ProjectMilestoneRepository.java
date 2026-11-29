@@ -32,4 +32,6 @@ public interface ProjectMilestoneRepository extends JpaRepository<ProjectMilesto
             LocalDate startDate,
             LocalDate endDate
     );
+
+    List<ProjectMilestone> findAllByUserIdAndDeletedAtUtcIsNull(Long userId);
 }

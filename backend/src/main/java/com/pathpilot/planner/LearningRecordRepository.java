@@ -14,4 +14,6 @@ public interface LearningRecordRepository extends JpaRepository<LearningRecord, 
             LocalDate startDate,
             LocalDate endDate
     );
+
+    List<LearningRecord> findAllByUserId(Long userId);
 }

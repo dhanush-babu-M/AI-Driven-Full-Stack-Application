@@ -63,6 +63,9 @@ public class UserProfile {
     @Column(name = "target_roles_json", columnDefinition = "TEXT")
     private String targetRolesJson;
 
+    @Column(name = "learning_targets_json", columnDefinition = "TEXT")
+    private String learningTargetsJson;
+
     @Column(name = "created_at_utc", nullable = false, updatable = false)
     private Instant createdAtUtc;
 
@@ -201,6 +204,14 @@ public class UserProfile {
 
     public void setTargetRolesJson(String targetRolesJson) {
         this.targetRolesJson = targetRolesJson;
+    }
+
+    public String getLearningTargetsJson() {
+        return learningTargetsJson;
+    }
+
+    public void setLearningTargetsJson(String learningTargetsJson) {
+        this.learningTargetsJson = learningTargetsJson;
     }
 
     public Instant getCreatedAtUtc() {

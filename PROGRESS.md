@@ -67,9 +67,10 @@
 - [ ] **Phase 6 / Page 4B Test Gate**: Run `mvn test` and `npm run build`, add 3 applications with different statuses -> verify stats, dashboard, and timeline timestamps, set a follow-up for tomorrow -> verify Upcoming Follow-ups & reminder, and verify Monthly `JOB_APPLICATIONS` goal count matches applied rows in month
 
 ## Phase 7: Monthly Reports & Spring Scheduling
-- [ ] Backend `monthly_reports` generation using `ProgressCalculator` (`CALCULATED` badge)
-- [ ] Spring Scheduling job for periodic report snapshots / reminders respecting `notification_preferences`
-- [ ] `/app/reports/:yyyy-MM` page (matching user wireframe) with Recharts charts
+- [x] Backend reproducible `monthly_reports` snapshot engine (`ReportService`, `V11__monthly_report_snapshots.sql`, `ProgressCalculator` metrics, SHA-256 `source_hash` invalidation on raw edits, `"Updated just now"` + `lastRecomputedAtUtc`, per-technology `learning_targets_json`, `GET /api/reports/{yyyy-MM}`, `POST /api/reports/{yyyy-MM}/regenerate`, `GET /api/reports/{yyyy-MM}/export`, `PUT /api/reports/learning-targets`) (2026-11-29)
+- [x] `@Scheduled` month-end snapshot job (`MonthEndReportScheduler` running hourly and closing finished month snapshots on the 1st day of the new month in each user's time zone) + rate-limited `/api/reports/{yyyy-MM}/regenerate` (2026-11-29)
+- [x] `/app/reports` redirect & `/app/reports/:yearMonth` (`MonthlyReportPage` with 4 stat cards + prev-month chips, Learning Progress bars with target-gated %, Coding Practice manual donut, Projects Progress, Technologies Learned chips, AI Summary + rule fallback + Regenerate, Monthly Goals + Goals not completed, Learning mini calendar, Tasks summary, GitHub weekly commits, Follow-ups & Interviews, Suggested Next-Month Priorities, Formulas footnote, and A4 print stylesheet + Print / Save as PDF) (2026-11-29)
+- [ ] **Phase 8 (Page 5) Test Gate**: Verify `mvn test` and `npm.cmd run build`, spot-check 5 report numbers against Planner/Coding/Jobs, edit a past learning record and verify report recomputation (`"Updated just now"`), verify empty no-data month & prev/next navigation, and test A4 Print / Save as PDF output
 
 ## Phase 8: AI Career Assistant (Proposal-Only)
 - [x] Documented LLM provider comparison & implemented swappable `LlmClient` interface + `GeminiLlmClient` (`gemini-3.5-flash-lite`, `LLM_API_KEY` read strictly server-side, timeout/backoff/quota handling) + `docs/ai.md` (2026-11-27)

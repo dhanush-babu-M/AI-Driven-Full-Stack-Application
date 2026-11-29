@@ -29,4 +29,6 @@ public interface ProjectWorklogRepository extends JpaRepository<ProjectWorklog, 
             LocalDate startDate,
             LocalDate endDate
     );
+
+    List<ProjectWorklog> findAllByUserIdAndDeletedAtUtcIsNull(Long userId);
 }

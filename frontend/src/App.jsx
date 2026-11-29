@@ -8,7 +8,7 @@ import DailyPlannerPage from './pages/DailyPlannerPage';
 import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
 import MonthlyPlannerPage from './pages/MonthlyPlannerPage';
-import PlaceholderPage from './pages/PlaceholderPage';
+import MonthlyReportPage, { ReportsRedirect } from './pages/MonthlyReportPage';
 import ProjectsPage from './pages/ProjectsPage';
 import SettingsPage from './pages/SettingsPage';
 import WeeklyPlannerPage from './pages/WeeklyPlannerPage';
@@ -54,10 +54,8 @@ export default function App() {
           <Route path="coding" element={<CodingActivityPage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/:projectId" element={<ProjectsPage />} />
-          <Route
-            path="reports/:yearMonth"
-            element={<PlaceholderPage title="Monthly Report" breadcrumb="Reports" />}
-          />
+          <Route path="reports" element={<ReportsRedirect />} />
+          <Route path="reports/:yearMonth" element={<MonthlyReportPage />} />
           <Route
             path="settings"
             element={<SettingsPage />}

@@ -47,14 +47,14 @@ export default function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex bg-canvas text-body">
+    <div className="min-h-screen flex bg-canvas text-body print:block print:bg-white">
       <Sidebar
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         onLogoutClick={handleLogoutClick}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col print:block">
         <TopBar
           onOpenSidebar={() => setDrawerOpen(true)}
           alerts={alerts}
@@ -68,7 +68,7 @@ export default function AppShell() {
           }}
           onOpenAiAgent={() => setAgentOpen(true)}
         />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto print:p-0 print:max-w-none">
           <Outlet />
         </main>
       </div>
