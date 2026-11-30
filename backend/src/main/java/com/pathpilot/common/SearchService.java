@@ -99,14 +99,19 @@ public class SearchService {
         codingActivityRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByActivityDateDescIdDesc(userId).stream()
                 .filter(act -> matches(needle, act.getProblemTitle(), act.getTopic(), act.getPlatform(), act.getNotes()))
                 .limit(MAX_PER_CATEGORY)
-                .map(act -> new SearchItemDto(
-                        "CODING",
-                        act.getId(),
-                        nonBlankOrFallback(act.getProblemTitle(), act.getTopic() + " practice"),
-                        act.getPlatform() + (act.getTopic() != null && !act.getTopic().isBlank() ? " · " + act.getTopic() : ""),
-                        act.getResult(),
-                        "/app/coding"
-                ))
+                .map(act -> {
+                    String topicFallback = act.getTopic() != null && !act.getTopic().isBlank()
+                            ? act.getTopic().trim() + " practice"
+                            : "Coding practice";
+                    return new SearchItemDto(
+                            "CODING",
+                            act.getId(),
+                            nonBlankOrFallback(act.getProblemTitle(), topicFallback),
+                            act.getPlatform() + (act.getTopic() != null && !act.getTopic().isBlank() ? " · " + act.getTopic() : ""),
+                            act.getResult(),
+                            "/app/coding"
+                    );
+                })
                 .forEach(results::add);
 
         return new SearchResponse(normalized, results);

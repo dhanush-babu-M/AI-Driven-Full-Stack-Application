@@ -59,7 +59,6 @@ public class JdAnalysisService {
         this.objectMapper = objectMapper;
     }
 
-    @Transactional
     public JdAnalysisResponse analyze(Long userId, JdAnalysisRequest request) {
         JobApplication jobApp = null;
         String rawJd = request.jobDescription();

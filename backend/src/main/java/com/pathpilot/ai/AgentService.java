@@ -14,7 +14,6 @@ import com.pathpilot.common.ApiException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
@@ -41,7 +40,6 @@ public class AgentService {
         this.objectMapper = objectMapper;
     }
 
-    @Transactional
     public AgentChatResponse runAgent(Long userId, AgentChatRequest request) {
         List<AgentToolTraceDto> traces = new ArrayList<>();
         List<AiProposalDto> proposals = new ArrayList<>();

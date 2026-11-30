@@ -23,7 +23,6 @@ import com.pathpilot.progress.ProgressCalculator;
 import com.pathpilot.user.UserProfile;
 import com.pathpilot.user.UserProfileRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
@@ -72,7 +71,6 @@ public class DailyRecommendationService {
         this.objectMapper = objectMapper;
     }
 
-    @Transactional(readOnly = true)
     public DailyRecommendationResponse getDailyRecommendation(Long userId, LocalDate requestedDate, boolean refresh) {
         String tz = resolveTimeZone(userId);
         LocalDate targetDate = requestedDate != null ? requestedDate : PeriodBoundaryHelper.localToday(Instant.now(), tz);

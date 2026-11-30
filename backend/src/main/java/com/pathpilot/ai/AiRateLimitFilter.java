@@ -1,7 +1,9 @@
 package com.pathpilot.ai;
 
 import com.pathpilot.common.ApiErrorResponse;
+import com.pathpilot.common.SlidingWindowRateLimiter;
 import com.pathpilot.config.AppProperties;
+import com.pathpilot.security.AuthUserPrincipal;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,10 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Per-user sliding-window rate limiter protecting /api/ai/** endpoints.
@@ -27,15 +26,15 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class AiRateLimitFilter extends OncePerRequestFilter {
 
-    private final int maxRequests;
-    private final long windowMillis;
     private final ObjectMapper objectMapper;
-    private final ConcurrentHashMap<String, Deque<Long>> requestsByUser = new ConcurrentHashMap<>();
+    private final SlidingWindowRateLimiter limiter;
 
     public AiRateLimitFilter(AppProperties appProperties, ObjectMapper objectMapper) {
-        this.maxRequests = appProperties.ai().rateLimitMax();
-        this.windowMillis = appProperties.ai().rateLimitWindowSeconds() * 1000L;
         this.objectMapper = objectMapper;
+        this.limiter = new SlidingWindowRateLimiter(
+                appProperties.ai().rateLimitMax(),
+                appProperties.ai().rateLimitWindowSeconds()
+        );
     }
 
     @Override
@@ -67,30 +66,14 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
-        String userKey = String.valueOf(auth.getPrincipal());
-        long now = System.currentTimeMillis();
-        Deque<Long> timestamps = requestsByUser.computeIfAbsent(userKey, ignored -> new ArrayDeque<>());
+        String userKey = (auth.getPrincipal() instanceof AuthUserPrincipal principal)
+                ? "user:" + principal.userId()
+                : String.valueOf(auth.getPrincipal());
+        SlidingWindowRateLimiter.Decision decision = limiter.tryAcquire(userKey);
 
-        boolean allowed;
-        long retryAfterSeconds = 1L;
-        synchronized (timestamps) {
-            long cutoff = now - windowMillis;
-            while (!timestamps.isEmpty() && timestamps.peekFirst() <= cutoff) {
-                timestamps.pollFirst();
-            }
-            if (timestamps.size() >= maxRequests) {
-                allowed = false;
-                long oldest = timestamps.peekFirst();
-                retryAfterSeconds = Math.max(1L, ((oldest + windowMillis) - now + 999L) / 1000L);
-            } else {
-                timestamps.addLast(now);
-                allowed = true;
-            }
-        }
-
-        if (!allowed) {
+        if (!decision.allowed()) {
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-            response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
+            response.setHeader("Retry-After", String.valueOf(decision.retryAfterSeconds()));
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             ApiErrorResponse error = new ApiErrorResponse(
                     Instant.now(),
@@ -107,6 +90,6 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
     }
 
     public void clearAll() {
-        requestsByUser.clear();
+        limiter.clearAll();
     }
 }

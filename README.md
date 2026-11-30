@@ -240,7 +240,16 @@ node -v
 npm -v
 ```
 
-**Expected successful output:** Each command prints a version number (for example `java version "17..."` or `"24..."`, `Apache Maven 3.9.x`, `v22.x.x`). If any command says *"is not recognized"*, install that tool from its official website (`adoptium.net` for Java 17/21, `maven.apache.org` for Maven, `nodejs.org` for Node.js, `dev.mysql.com/downloads/installer` for MySQL 8) and open a **new** PowerShell window afterward.
+**Expected successful output:** Each command prints a version number (for example `java version "17..."` or `"24..."`, `Apache Maven 3.9.x`, `v22.x.x`).
+
+> **Windows Troubleshooting Notes:**
+> - If a tool is already installed on another drive (for example `D:\Program Files\Java\jdk-24`, `D:\Program Files\apache-maven-3.9.11`, or `D:\Program Files\nodejs`) but says *"is not recognized"*, add its `bin` folder (and `JAVA_HOME`) to your Windows User/System **Environment Variables -> Path**, or set them for your current PowerShell session:
+>   ```powershell
+>   $env:JAVA_HOME = 'D:\Program Files\Java\jdk-24'
+>   $env:PATH = "D:\Program Files\Java\jdk-24\bin;D:\Program Files\apache-maven-3.9.11\bin;D:\Program Files\nodejs;$env:PATH"
+>   ```
+> - If PowerShell blocks `npm` with `npm.ps1 cannot be loaded because running scripts is disabled on this system`, run `npm.cmd` (for example `npm.cmd install`, `npm.cmd run dev`, `npm.cmd test`, `npm.cmd run build`) or use **Command Prompt (`cmd`)**.
+> - If any tool is not installed yet, download it from its official site (`adoptium.net` for Java 17/21, `maven.apache.org` for Maven, `nodejs.org` for Node.js, `dev.mysql.com/downloads/installer` for MySQL 8) and open a **new** PowerShell window afterward.
 
 ### Step 2: Clone the Repository
 Choose a folder (for example your `Documents` folder) and clone the project:
@@ -411,7 +420,7 @@ PathPilot includes a built-in demo seeder ([DemoDataSeeder.java](backend/src/mai
 
 ## 18. API Documentation
 
-- **Written Reference**: [docs/api.md](docs/api.md) (all `15` REST controllers, request/response shapes, error JSON format) and [docs/erd.md](docs/erd.md) (all `21` database tables).
+- **Written Reference**: [docs/api.md](docs/api.md) (all `15` REST controllers, request/response shapes, error JSON format), [docs/erd.md](docs/erd.md) (all `21` database tables), [docs/audit.md](docs/audit.md) (honest codebase audit & completion scores), and [docs/roadmap.md](docs/roadmap.md) (prioritized roadmap & task tracker).
 - **Interactive Swagger UI** *(enabled automatically when the `local` profile is active)*:
   Visit **`http://localhost:8080/swagger-ui.html`** while the backend is running. OpenAPI JSON schema is at `http://localhost:8080/v3/api-docs`.
 - In `prod` profile, Swagger UI is disabled (`SWAGGER_ENABLED=false`) for security.
@@ -518,6 +527,7 @@ You can import GitHub commits, pull requests, issues, and repositories onto the 
 
 | Error / Symptom | Cause | Fix |
 | --- | --- | --- |
+| `npm.ps1 cannot be loaded because running scripts is disabled` | Windows PowerShell script execution policy | Use `npm.cmd` (`npm.cmd install`, `npm.cmd run dev`, `npm.cmd test`) instead of `npm`, or run in Command Prompt |
 | `Communications link failure` / port `3306` connection refused | MySQL Server is not running (or Docker is not started) | Start `MySQL80` in Windows Services, or run `docker compose up -d mysql` |
 | `Access denied for user 'root'@'localhost'` or Flyway error | `.env` wasn't loaded into PowerShell, so Maven used empty `application-local.yml` password | Run the PowerShell `.env` loader snippet from Section 14 before `mvn spring-boot:run`, or match MySQL password |
 | `JWT_SECRET must be configured and at least 32 bytes long` | Starting with `prod` profile without setting a `>= 32` character `JWT_SECRET` | Set a `32+` character `JWT_SECRET` environment variable |

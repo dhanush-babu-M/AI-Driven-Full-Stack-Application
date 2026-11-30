@@ -160,7 +160,6 @@ public class ReportService {
         return loadOrComputeReport(userId, monthStr, false, Instant.now());
     }
 
-    @Transactional
     public MonthlyReportResponse regenerateReport(Long userId, String monthStr) {
         YearMonth month = parseYearMonth(monthStr);
         monthlySummaryService.generateMonthlySummary(userId, month.toString(), true);

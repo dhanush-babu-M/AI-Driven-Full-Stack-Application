@@ -49,7 +49,6 @@ public class GitHubService {
         this.tokenEncryptionService = tokenEncryptionService;
     }
 
-    @Transactional
     public GitHubStatusResponse connect(Long userId, GitHubConnectRequest request) {
         UserProfile profile = requireProfile(userId);
         String requestedUsername = request.username().trim();
@@ -97,7 +96,7 @@ public class GitHubService {
         try {
             syncAccount(account, profile);
         } catch (ApiException ex) {
-            account.setLastSyncStatus("RATE_LIMITED".equals(ex.getCode()) ? "RATE_LIMITED" : "ERROR");
+            account.setLastSyncStatus("GITHUB_RATE_LIMITED".equals(ex.getCode()) ? "RATE_LIMITED" : "ERROR");
             account.setLastSyncError(ex.getMessage());
             connectedAccountRepository.save(account);
         }
@@ -131,7 +130,6 @@ public class GitHubService {
         );
     }
 
-    @Transactional
     public GitHubSyncResponse syncForUser(Long userId) {
         UserProfile profile = requireProfile(userId);
         ConnectedAccount account = connectedAccountRepository
@@ -148,7 +146,6 @@ public class GitHubService {
         }
     }
 
-    @Transactional(readOnly = true)
     public List<GitHubRepoDto> getRepos(Long userId) {
         UserProfile profile = requireProfile(userId);
         ConnectedAccount account = connectedAccountRepository
@@ -198,7 +195,6 @@ public class GitHubService {
      * Core sync & de-duplication logic. Unique constraint (user_id, external_event_id)
      * plus pre-insert ID filtering guarantee re-syncing never double-counts events.
      */
-    @Transactional
     public GitHubSyncResponse syncAccount(ConnectedAccount account, UserProfile profile) {
         String token = account.getEncryptedToken() != null
                 ? tokenEncryptionService.decrypt(account.getEncryptedToken())

@@ -1,5 +1,6 @@
 package com.pathpilot.github;
 
+import com.pathpilot.common.ApiException;
 import com.pathpilot.config.AppProperties;
 import com.pathpilot.github.GitHubClient.GitHubEventsFetchResult;
 import com.pathpilot.github.GitHubClient.GitHubUserInfo;
@@ -12,6 +13,8 @@ import com.pathpilot.user.UserProfile;
 import com.pathpilot.user.UserProfileRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import org.springframework.http.HttpStatus;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -190,5 +193,23 @@ class GitHubServiceTest {
         assertNotNull(stored.getEncryptedToken());
         assertNotEquals("ghp_super_secret_token", stored.getEncryptedToken());
         assertEquals("ghp_super_secret_token", tokenEncryptionService.decrypt(stored.getEncryptedToken()));
+    }
+
+    @Test
+    void connectRecordsRateLimitedStatusWhenInitialSyncIsRateLimited() {
+        when(gitHubClient.verifyUser("octocat", null))
+                .thenReturn(new GitHubUserInfo("octocat", "https://github.com/octocat"));
+        when(gitHubClient.fetchUserEvents("octocat", null, null))
+                .thenThrow(new ApiException(
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "GITHUB_RATE_LIMITED",
+                        "GitHub API rate limit reached."
+                ));
+
+        GitHubStatusResponse status = gitHubService.connect(42L, new GitHubConnectRequest("octocat", null, false));
+
+        assertTrue(status.connected());
+        assertEquals("RATE_LIMITED", status.lastSyncStatus());
+        assertEquals("GitHub API rate limit reached.", status.lastSyncError());
     }
 }

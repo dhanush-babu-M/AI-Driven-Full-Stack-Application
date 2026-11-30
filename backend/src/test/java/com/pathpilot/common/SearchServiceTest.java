@@ -97,4 +97,25 @@ class SearchServiceTest {
         verify(jobApplicationRepository).findAllByUserIdAndDeletedAtUtcIsNullOrderByAppliedDateDescIdDesc(42L);
         verify(codingActivityRepository).findAllByUserIdAndDeletedAtUtcIsNullOrderByActivityDateDescIdDesc(42L);
     }
+
+    @Test
+    void codingActivityWithoutTitleOrTopicUsesCleanFallbackTitle() {
+        CodingActivity act = new CodingActivity();
+        act.setId(31L);
+        act.setPlatform("LeetCode");
+        act.setProblemTitle(null);
+        act.setTopic(null);
+        act.setResult("Solved");
+
+        when(taskRepository.findAllByUserIdAndDeletedAtUtcIsNull(42L)).thenReturn(List.of());
+        when(projectRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByUpdatedAtUtcDescIdDesc(42L)).thenReturn(List.of());
+        when(jobApplicationRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByAppliedDateDescIdDesc(42L)).thenReturn(List.of());
+        when(codingActivityRepository.findAllByUserIdAndDeletedAtUtcIsNullOrderByActivityDateDescIdDesc(42L))
+                .thenReturn(List.of(act));
+
+        SearchService.SearchResponse response = searchService.search(42L, "LeetCode");
+
+        assertEquals(1, response.items().size());
+        assertEquals("Coding practice", response.items().get(0).title());
+    }
 }

@@ -111,7 +111,7 @@ public class ProjectController {
     public ProjectMilestoneDto toggleMilestoneComplete(
             @PathVariable Long projectId,
             @PathVariable Long milestoneId,
-            @RequestBody(required = false) MilestoneCompleteRequest request
+            @Valid @RequestBody(required = false) MilestoneCompleteRequest request
     ) {
         MilestoneCompleteRequest body = request != null ? request : new MilestoneCompleteRequest(true, null);
         return projectService.toggleMilestoneCompletion(CurrentUser.id(), projectId, milestoneId, body);

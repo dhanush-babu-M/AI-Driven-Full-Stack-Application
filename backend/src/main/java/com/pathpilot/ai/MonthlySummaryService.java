@@ -26,7 +26,6 @@ import com.pathpilot.report.MonthlyReport;
 import com.pathpilot.report.MonthlyReportRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
@@ -87,7 +86,6 @@ public class MonthlySummaryService {
         this.objectMapper = objectMapper;
     }
 
-    @Transactional
     public MonthlySummaryResponse generateMonthlySummary(Long userId, String monthStr, boolean refresh) {
         YearMonth month;
         try {
