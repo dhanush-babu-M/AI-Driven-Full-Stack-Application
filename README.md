@@ -436,7 +436,7 @@ Run inside `pathpilot\backend`:
 mvn test
 ```
 
-> **Important Honesty Note:** Current automated backend integration tests (`*IntegrationTest`, `TwoUserIsolationTest`) exclude `DataSourceAutoConfiguration` and `FlywayAutoConfiguration` and use Mockito repository stubs rather than a live MySQL instance. Latest verified run (`2026-11-29`): **`98` tests passing (`0` failures, `0` skipped) across `32` suites** with **`79.1%` JaCoCo line coverage (`5305/6708` lines)** — inspect the visual coverage report by opening `backend\target\site\jacoco\index.html` in your browser.
+> **Important Honesty Note:** Current automated backend integration tests (`*IntegrationTest`, `TwoUserIsolationTest`) exclude `DataSourceAutoConfiguration` and `FlywayAutoConfiguration` and use Mockito repository stubs rather than a live MySQL instance. Latest verified run (`2026-11-30`): **`101` tests passing (`0` failures, `0` skipped) across `33` suites** with **`79.2%` JaCoCo line coverage (`5318/6718` lines)** — inspect the visual coverage report by opening `backend\target\site\jacoco\index.html` in your browser.
 
 To build the runnable backend JAR (`target\pathpilot-backend-0.0.1-SNAPSHOT.jar`):
 
