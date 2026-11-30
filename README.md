@@ -452,7 +452,7 @@ npm test
 npm run build
 ```
 
-Latest verified run (`2026-11-29`): **`4` suites / `6` tests passing** (`PracticeFormModal`, `ActivitySummarySection`/`ProgressRing`, `Sidebar`, `TopBar`/`CommandPalette`), and `vite build` cleanly generated `817` modules into `frontend\dist\`.
+Latest verified run (`2026-11-30`): **`6` suites / `10` tests passing** (`LoginPage`, `AiModals`, `PracticeFormModal`, `ActivitySummarySection`/`ProgressRing`, `Sidebar`, `TopBar`/`CommandPalette`), and `vite build` cleanly generated `817` modules into `frontend\dist\`.
 
 ---
 
@@ -552,8 +552,8 @@ You can import GitHub commits, pull requests, issues, and repositories onto the 
 
 | Area | Current Status |
 | --- | --- |
-| **Backend (`134` classes, `15` controllers)** | Implemented; compiles with `0` warnings; `mvn package` builds runnable JAR cleanly |
-| **Frontend (`React 18`, `Vite 7`)** | Implemented across all pages + Command Palette; `6/6` Vitest/RTL tests and Vite build pass |
+| **Backend (`135` classes, `15` controllers)** | Implemented; compiles with `0` warnings (`101/101` tests, `79.2%` JaCoCo line coverage) |
+| **Frontend (`React 18`, `Vite 7`)** | Implemented across all pages + Command Palette; `10/10` Vitest/RTL tests across `6` suites and Vite build pass |
 | **Database (`V1`–`V12` Flyway, `21` tables)** | Migrations & indexes written cleanly; **not yet verified against a live MySQL instance on this machine** (local MySQL `3306` & Docker unavailable here) |
 | **AI & GitHub Integrations** | Tested with mocked `LlmClient` and `GitHubClient`; **live API calls unverified until real keys/tokens are supplied** |
 | **Cloud Hosting** | Deployment blueprints ([render.yaml](render.yaml), [vercel.json](frontend/vercel.json), [public/_redirects](frontend/public/_redirects), [application-prod.yml](backend/src/main/resources/application-prod.yml)) prepared; **not yet deployed to live cloud URLs** |

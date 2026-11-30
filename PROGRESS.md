@@ -102,3 +102,4 @@
 - [x] Decoupled DB `@Transactional` boundaries from external Gemini/GitHub HTTP calls in `AgentService`, `DailyRecommendationService`, `JdAnalysisService`, `MonthlySummaryService`, `ReportService.regenerateReport`, and `GitHubService` (2026-11-30)
 - [x] Fixed `GitHubService.connect` `"GITHUB_RATE_LIMITED"` status mapping, fixed `SearchService` null-topic coding label, added `@Valid` to `ProjectController.toggleMilestoneComplete`, and extracted `SlidingWindowRateLimiter` with stale-bucket pruning for `AuthRateLimitFilter` & `AiRateLimitFilter` (2026-11-30)
 - [x] Updated `README.md` with Windows PowerShell `npm.cmd` / `D:\` PATH guidance and links to `docs/audit.md` and `docs/roadmap.md` (2026-11-30)
+- [x] Expanded frontend Vitest/RTL tests (`LoginPage.test.jsx`, `AiModals.test.jsx`) and re-verified `101/101` backend tests (`79.2%` JaCoCo lines), `10/10` frontend tests across `6` suites, and clean Vite build (2026-11-30)

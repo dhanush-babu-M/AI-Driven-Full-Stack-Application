@@ -6,6 +6,10 @@
 
 ---
 
+> **Note:** After completing Milestone 1 fixes (`PP-002`, `PP-003`, `PP-004` rate-limit pruning, `PP-006`, and `PP-009` auth/AI tests), backend tests stand at **`101/101`** (`79.2%` line coverage) and frontend tests at **`10/10`** across `6` suites.
+
+---
+
 ## 1. Executive Summary & Separation of Percentages
 
 | Metric | Current Score | Target (Pre-Production) | Basis |

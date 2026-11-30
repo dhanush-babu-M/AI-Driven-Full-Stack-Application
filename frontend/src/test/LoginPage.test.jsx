@@ -45,7 +45,9 @@ describe('LoginPage authentication and validation', () => {
       </MemoryRouter>
     );
 
-    const loginBtn = screen.getByRole('button', { name: /^Login$/i });
+    await screen.findByRole('button', { name: /Try Read-Only Demo Account/i });
+    const loginPanel = document.getElementById('panel-login');
+    const loginBtn = within(loginPanel).getByRole('button', { name: /^Login$/i });
     fireEvent.click(loginBtn);
     expect(await screen.findByRole('alert')).toHaveTextContent(/enter your email or phone and password/i);
     expect(mockLogin).not.toHaveBeenCalled();
